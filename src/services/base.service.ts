@@ -356,6 +356,53 @@ export abstract class BaseService {
   }
 
   /**
+   * List a bounded page of documents for a business with total count and pagination metadata.
+   */
+  async listPaginated<T extends Models.Document>(
+    businessId: string,
+    options: { page?: number; limit?: number; cursor?: string; queries?: any[] } = {}
+  ): Promise<{
+    data: T[]
+    pagination: {
+      page: number
+      limit: number
+      total: number
+      totalPages: number
+      hasNextPage: boolean
+      hasPrevPage: boolean
+      nextCursor: string | null
+    }
+  }> {
+    validateAppwriteConfig()
+    const { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, buildPaginatedResponse } = await import('@/lib/pagination')
+    const page = Number.isFinite(options.page) && (options.page as number) > 0 ? Math.floor(options.page as number) : 1
+    const rawLimit = Number.isFinite(options.limit) && (options.limit as number) > 0 ? Math.floor(options.limit as number) : DEFAULT_PAGE_SIZE
+    const limit = Math.min(rawLimit, MAX_PAGE_SIZE)
+    const offset = (page - 1) * limit
+
+    const baseQueries = options.queries ? [...options.queries] : []
+    const pageQueries = [
+      ...(this.isSystemContext(businessId) ? [] : [Query.equal('businessId', businessId)]),
+      ...baseQueries,
+      Query.limit(limit),
+      ...(options.cursor ? [Query.cursorAfter(options.cursor)] : [Query.offset(offset)]),
+    ]
+
+    const result = await databases.listDocuments(
+      DATABASE_ID,
+      this.collectionId,
+      pageQueries
+    )
+
+    return buildPaginatedResponse(
+      this.mapDocuments<T>(result.documents),
+      result.total,
+      { page, limit },
+      (doc) => doc.$id
+    )
+  }
+
+  /**
    * Fetch all documents for a business, bypassing limit restrictions by using cursor pagination
    */
   async listAll<T extends Models.Document>(businessId: string, queries: any[] = []): Promise<T[]> {

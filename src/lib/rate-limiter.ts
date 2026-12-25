@@ -69,6 +69,23 @@ export class RateLimiter {
     }
   }
 
+  /**
+   * Returns standard HTTP rate-limit headers for API responses.
+   */
+  getHeaders(key: string, maxRequests: number = 30, windowMs: number = 60000): Record<string, string> {
+    const now = Date.now()
+    const record = this.requests.get(key)
+    const valid = record ? record.timestamps.filter((ts) => now - ts < windowMs) : []
+    const remaining = Math.max(0, maxRequests - valid.length)
+    const resetAt = valid.length > 0 ? Math.ceil((valid[0] + windowMs) / 1000) : Math.ceil((now + windowMs) / 1000)
+
+    return {
+      'X-RateLimit-Limit': String(maxRequests),
+      'X-RateLimit-Remaining': String(remaining),
+      'X-RateLimit-Reset': String(resetAt),
+    }
+  }
+
   reset(key?: string): void {
     if (key) {
       this.requests.delete(key)

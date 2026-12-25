@@ -5,9 +5,10 @@
  * Enforces strict network-first strategy for Appwrite API requests to prevent stale inventory or payment data.
  */
 
-const CACHE_NAME = 'inventory-lite-v1'
+const CACHE_NAME = 'inventory-lite-v2'
 const STATIC_ASSETS = [
-  '/',
+  '/app/dashboard',
+  '/auth/login',
   '/manifest.json',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
@@ -89,12 +90,12 @@ self.addEventListener('fetch', (event) => {
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone()
-            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
+            caches.open(CACHE_NAME).then((cache) => cache.put('/app/dashboard', copy))
           }
           return networkResponse
         })
         .catch(() => {
-          return caches.match('/') || new Response('Offline', { status: 503 })
+          return caches.match('/app/dashboard') || caches.match('/auth/login') || new Response('Offline', { status: 503 })
         })
     )
     return

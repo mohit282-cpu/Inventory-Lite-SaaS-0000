@@ -62,10 +62,11 @@ export function LandingBusinessReports() {
               {!imgError ? (
                 <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-900">
                   <Image
-                    src="/screenshots/business-reports.png"
+                    src="/screenshots/business-reports.webp"
                     alt="Inventory Lite business reports and audit center overview"
                     width={1280}
                     height={800}
+                    loading="lazy"
                     unoptimized
                     className="w-full h-auto object-cover object-top max-h-[250px] sm:max-h-[420px] lg:max-h-[540px]"
                     onError={() => setImgError(true)}

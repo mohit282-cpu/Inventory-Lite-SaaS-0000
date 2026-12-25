@@ -2,7 +2,7 @@
   "name": "Inventory Lite",
   "short_name": "Inventory Lite",
   "description": "Inventory and business management software for small businesses in Nepal.",
-  "start_url": "/",
+  "start_url": "/app/dashboard?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

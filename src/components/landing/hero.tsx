@@ -125,8 +125,10 @@ export function LandingHero() {
               {!imgError ? (
                 <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
                   <Image
-                    src="/screenshots/hero-dashboard.png"
+                    src="/screenshots/hero-dashboard.webp"
                     alt="Inventory Lite Dashboard — Stock, sales, Udhaar and business overview"
+                    width={1280}
+                    height={800}
                     priority
                     unoptimized
                     className="w-full h-auto object-cover object-top max-h-[400px] sm:max-h-[500px] lg:max-h-[600px]"

@@ -1,10 +1,20 @@
 "use client"
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useAuth } from '@/context/auth-context'
 import { usePathname, useRouter } from 'next/navigation'
 import { AuthLoadingScreen } from '@/components/auth/auth-loading-screen'
 import { AuthErrorScreen } from '@/components/auth/auth-error-screen'
+
+function detectStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false
+  const isStandaloneDisplay =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(display-mode: standalone)').matches
+  const isIosStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  const isPwaSource = new URLSearchParams(window.location.search).get('source') === 'pwa'
+  return isStandaloneDisplay || isIosStandalone || isPwaSource
+}
 
 interface RouteGuardProps {
   children: React.ReactNode
@@ -25,8 +35,26 @@ export function RouteGuard({ children, requireBusiness = true }: RouteGuardProps
   } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
+  const [isPwa, setIsPwa] = useState(false)
 
   useEffect(() => {
+    setIsPwa(detectStandalonePwa())
+  }, [])
+
+  useEffect(() => {
+    // Never show the marketing landing page inside the installed PWA
+    if (isPwa && pathname === '/') {
+      if (isAuthLoading || authStatus === 'INITIALIZING' || authStatus === 'ONLINE_AUTHENTICATING') {
+        return
+      }
+      if (user) {
+        router.replace('/app/dashboard')
+      } else {
+        router.replace('/auth/login')
+      }
+      return
+    }
+
     // 1. MUST WAIT until initial session verification AND workspace initialization finish
     if (isAuthLoading || authStatus === 'INITIALIZING' || authStatus === 'ONLINE_AUTHENTICATING') return
     if (user && isWorkspaceLoading) return
@@ -87,10 +115,15 @@ export function RouteGuard({ children, requireBusiness = true }: RouteGuardProps
         router.replace('/app/dashboard')
       }
     }
-  }, [user, userProfile, activeBusiness, memberships, authStatus, isAuthLoading, isWorkspaceLoading, pathname, router, requireBusiness])
+  }, [isPwa, user, userProfile, activeBusiness, memberships, authStatus, isAuthLoading, isWorkspaceLoading, pathname, router, requireBusiness])
 
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '')
   const isPublicRoute = currentPath === '/' || currentPath.startsWith('/auth')
+
+  // Suppress landing page render inside installed PWA while redirecting
+  if (isPwa && currentPath === '/') {
+    return <AuthLoadingScreen message="Opening Inventory Lite..." />
+  }
 
   // Loading State - Show loading screen while authenticating session or fetching Appwrite workspace
   if ((isAuthLoading || authStatus === 'INITIALIZING' || (user && isWorkspaceLoading && requireBusiness && !activeBusiness)) && !isPublicRoute) {

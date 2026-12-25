@@ -257,7 +257,7 @@ describe('API Routes: Contact, Subscribe, Health, and Rate Limiting Tests', () =
 
   describe('GET /api/health', () => {
     it('returns HTTP 200 with status "healthy" when database ping succeeds', async () => {
-      const res = await healthHandler()
+      const res = await healthHandler(new Request('http://localhost/api/health'))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.status).toBe('healthy')
@@ -267,7 +267,7 @@ describe('API Routes: Contact, Subscribe, Health, and Rate Limiting Tests', () =
 
     it('returns HTTP 503 with status "degraded" when database ping fails', async () => {
       vi.mocked(databases.listDocuments).mockRejectedValueOnce(new Error('Connection refused'))
-      const res = await healthHandler()
+      const res = await healthHandler(new Request('http://localhost/api/health'))
       expect(res.status).toBe(503)
       const body = await res.json()
       expect(body.status).toBe('degraded')

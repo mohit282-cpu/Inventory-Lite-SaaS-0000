@@ -32,13 +32,13 @@ export function LandingProductPreview() {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
 
   const tabs: TabConfig[] = [
-    { id: 'dashboard', labelKey: 'productPreview.tab1', icon: LayoutDashboard, titleKey: 'productPreview.dashTitle', descKey: 'productPreview.dashDesc', benefits: ['productPreview.dashB1', 'productPreview.dashB2', 'productPreview.dashB3'], imageSrc: '/screenshots/hero-dashboard.png' },
-    { id: 'pos', labelKey: 'productPreview.tab2', icon: ShoppingCart, titleKey: 'productPreview.posTitle', descKey: 'productPreview.posDesc', benefits: ['productPreview.posB1', 'productPreview.posB2', 'productPreview.posB3'], imageSrc: '/screenshots/pos.png' },
-    { id: 'products', labelKey: 'productPreview.tab3', icon: Package, titleKey: 'productPreview.productsTitle', descKey: 'productPreview.productsDesc', benefits: ['productPreview.productsB1', 'productPreview.productsB2', 'productPreview.productsB3'], imageSrc: '/screenshots/products.png' },
-    { id: 'stock', labelKey: 'productPreview.tab4', icon: Boxes, titleKey: 'productPreview.stockTitle', descKey: 'productPreview.stockDesc', benefits: ['productPreview.stockB1', 'productPreview.stockB2', 'productPreview.stockB3'], imageSrc: '/screenshots/stock.png' },
-    { id: 'udhaar', labelKey: 'productPreview.tab5', icon: Users, titleKey: 'productPreview.udhaarTitle', descKey: 'productPreview.udhaarDesc', benefits: ['productPreview.udhaarB1', 'productPreview.udhaarB2', 'productPreview.udhaarB3'], imageSrc: '/screenshots/udhaar.png' },
-    { id: 'invoices', labelKey: 'productPreview.tab6', icon: FileText, titleKey: 'productPreview.invoicesTitle', descKey: 'productPreview.invoicesDesc', benefits: ['productPreview.invoicesB1', 'productPreview.invoicesB2', 'productPreview.invoicesB3'], imageSrc: '/screenshots/invoices.png' },
-    { id: 'reports', labelKey: 'productPreview.tab7', icon: LineChart, titleKey: 'productPreview.reportsTitle', descKey: 'productPreview.reportsDesc', benefits: ['productPreview.reportsB1', 'productPreview.reportsB2', 'productPreview.reportsB3'], imageSrc: '/screenshots/reports.png' },
+    { id: 'dashboard', labelKey: 'productPreview.tab1', icon: LayoutDashboard, titleKey: 'productPreview.dashTitle', descKey: 'productPreview.dashDesc', benefits: ['productPreview.dashB1', 'productPreview.dashB2', 'productPreview.dashB3'], imageSrc: '/screenshots/hero-dashboard.webp' },
+    { id: 'pos', labelKey: 'productPreview.tab2', icon: ShoppingCart, titleKey: 'productPreview.posTitle', descKey: 'productPreview.posDesc', benefits: ['productPreview.posB1', 'productPreview.posB2', 'productPreview.posB3'], imageSrc: '/screenshots/pos.webp' },
+    { id: 'products', labelKey: 'productPreview.tab3', icon: Package, titleKey: 'productPreview.productsTitle', descKey: 'productPreview.productsDesc', benefits: ['productPreview.productsB1', 'productPreview.productsB2', 'productPreview.productsB3'], imageSrc: '/screenshots/products.webp' },
+    { id: 'stock', labelKey: 'productPreview.tab4', icon: Boxes, titleKey: 'productPreview.stockTitle', descKey: 'productPreview.stockDesc', benefits: ['productPreview.stockB1', 'productPreview.stockB2', 'productPreview.stockB3'], imageSrc: '/screenshots/stock.webp' },
+    { id: 'udhaar', labelKey: 'productPreview.tab5', icon: Users, titleKey: 'productPreview.udhaarTitle', descKey: 'productPreview.udhaarDesc', benefits: ['productPreview.udhaarB1', 'productPreview.udhaarB2', 'productPreview.udhaarB3'], imageSrc: '/screenshots/udhaar.webp' },
+    { id: 'invoices', labelKey: 'productPreview.tab6', icon: FileText, titleKey: 'productPreview.invoicesTitle', descKey: 'productPreview.invoicesDesc', benefits: ['productPreview.invoicesB1', 'productPreview.invoicesB2', 'productPreview.invoicesB3'], imageSrc: '/screenshots/invoices.webp' },
+    { id: 'reports', labelKey: 'productPreview.tab7', icon: LineChart, titleKey: 'productPreview.reportsTitle', descKey: 'productPreview.reportsDesc', benefits: ['productPreview.reportsB1', 'productPreview.reportsB2', 'productPreview.reportsB3'], imageSrc: '/screenshots/reports.webp' },
   ]
 
   const currentTab = tabs.find((tItem) => tItem.id === activeTab) || tabs[0]
@@ -121,6 +121,7 @@ export function LandingProductPreview() {
                 alt={`Inventory Lite ${t(currentTab.labelKey)} interface screenshot`}
                 width={1280}
                 height={800}
+                loading="lazy"
                 unoptimized
                 className="w-full h-auto object-cover object-top max-h-[200px] sm:max-h-[400px] lg:max-h-[520px]"
                 onError={() => handleImageError(currentTab.id)}
