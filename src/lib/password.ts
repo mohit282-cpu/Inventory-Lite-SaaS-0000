@@ -28,7 +28,6 @@ interface Argon2Module {
 function tryLoadArgon2(): Argon2Module | null {
   try {
     // Dynamic require so builds succeed even when native addon isn't installed
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval
     const req = eval('require') as NodeRequire
     try {
       const mod = req('@node-rs/argon2')

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 
 export interface OptimisticActionOptions<T> {
   onError?: (error: unknown, previousValue: T) => void
@@ -18,7 +18,10 @@ export function useOptimisticAction<T>(initialValue: T) {
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const valueRef = useRef<T>(initialValue)
-  valueRef.current = value
+
+  useEffect(() => {
+    valueRef.current = value
+  }, [value])
 
   const execute = useCallback(
     async (

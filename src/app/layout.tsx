@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     default: "Inventory Lite — Simple Inventory & Billing for Small Businesses in Nepal",
     template: "%s | Inventory Lite",
   },
-  description: "Manage products, stock, sales, customers, and invoices with simple inventory software built for small businesses in Nepal. Plans from NPR 699/month.",
+  description: "Manage products, stock, sales, customers, and invoices with simple inventory software built for small businesses in Nepal. Plans from NPR 350/month.",
   applicationName: "Inventory Lite",
   manifest: "/manifest.json",
   appleWebApp: {

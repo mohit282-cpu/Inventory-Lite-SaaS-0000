@@ -5,24 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/30 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.99]",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/30 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-indigo-600 text-white hover:bg-indigo-700 font-bold shadow-xs",
+        default:
+          "bg-indigo-600 text-white hover:bg-indigo-700 shadow-[0_1px_2px_rgba(15,23,42,0.08)]",
         destructive:
-          "bg-red-600 text-white hover:bg-red-700 font-bold shadow-xs",
+          "bg-red-600 text-white hover:bg-red-700 shadow-[0_1px_2px_rgba(15,23,42,0.08)]",
         outline:
-          "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 font-semibold shadow-xs",
+          "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400/70",
         secondary:
-          "bg-slate-100 text-slate-900 hover:bg-slate-200 font-semibold",
-        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-medium",
-        link: "text-indigo-600 underline-offset-4 hover:underline font-semibold",
+          "bg-slate-100 text-slate-900 hover:bg-slate-200/80",
+        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+        link: "text-indigo-700 underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-lg px-6 text-base",
+        default: "h-9 px-3.5 py-2",
+        sm: "h-8 rounded-md px-2.5 text-xs",
+        lg: "h-10 rounded-md px-5 text-sm",
         icon: "h-9 w-9 p-0",
       },
     },

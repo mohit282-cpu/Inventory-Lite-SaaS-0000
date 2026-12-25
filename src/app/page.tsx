@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://inventorylite.app'),
   title: 'Inventory Lite — Simple Stock, Sales & Udhaar Management for Nepal',
   description:
-    'Inventory Lite helps small businesses in Nepal manage stock, sales, customer Udhaar, expenses, invoices and business records in one simple system. Plans from NPR 699/month.',
+    'Inventory Lite helps small businesses in Nepal manage stock, sales, customer Udhaar, expenses, invoices and business records in one simple system. Plans from NPR 350/month.',
   keywords: [
     'inventory software Nepal',
     'billing software Nepal',
