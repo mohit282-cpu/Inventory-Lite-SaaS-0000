@@ -10,6 +10,8 @@ interface SearchInputProps {
   value?: string
   onChange?: (val: string) => void
   onDebouncedChange?: (val: string) => void
+  /** Optional async search callback with automatic AbortController cancellation per keystroke. */
+  onAsyncSearch?: (val: string, signal: AbortSignal) => Promise<void> | void
   debounceMs?: number
   className?: string
 }
@@ -19,6 +21,7 @@ export function SearchInput({
   value: externalValue,
   onChange,
   onDebouncedChange,
+  onAsyncSearch,
   debounceMs = 300,
   className,
 }: SearchInputProps) {
@@ -31,12 +34,17 @@ export function SearchInput({
   }, [externalValue])
 
   useEffect(() => {
-    if (!onDebouncedChange) return
+    if (!onDebouncedChange && !onAsyncSearch) return
+    const controller = new AbortController()
     const timer = setTimeout(() => {
-      onDebouncedChange(internalValue)
+      if (onDebouncedChange) onDebouncedChange(internalValue)
+      if (onAsyncSearch) void onAsyncSearch(internalValue, controller.signal)
     }, debounceMs)
-    return () => clearTimeout(timer)
-  }, [internalValue, onDebouncedChange, debounceMs])
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [internalValue, onDebouncedChange, onAsyncSearch, debounceMs])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
