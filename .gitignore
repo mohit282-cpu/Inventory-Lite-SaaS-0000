@@ -54,3 +54,8 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Local backups and dumped test logs
+/backups/
+*-output.txt
+*_output.txt
