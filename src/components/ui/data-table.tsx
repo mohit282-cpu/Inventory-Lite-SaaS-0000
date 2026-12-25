@@ -176,7 +176,7 @@ export function DataTable<T extends Record<string, any>>({
 
       {/* Pagination Bar */}
       {data.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 py-1 text-xs text-slate-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 py-1 text-xs text-slate-600">
           <div>
             Showing{' '}
             <span className="font-semibold text-slate-800">

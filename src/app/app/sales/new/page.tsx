@@ -595,13 +595,13 @@ export default function CreateSalePage() {
                     }`}
                   >
                     <div className="font-bold text-slate-900 text-xs truncate">{p.name}</div>
-                    <div className="text-[10px] text-slate-500 font-mono mt-0.5">SKU: {p.sku}</div>
+                    <div className="text-[11px] text-slate-600 font-mono mt-0.5">SKU: {p.sku}</div>
                     <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
                       <span className="font-mono font-bold text-indigo-700 text-xs">
                         Rs. {formatMoney(p.sellingPrice)}
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                        className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded ${
                           isOutOfStock
                             ? 'bg-red-50 text-red-700 border border-red-200'
                             : isLowStock
@@ -782,9 +782,9 @@ export default function CreateSalePage() {
 
             {/* Cart Items List */}
             {cart.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl bg-slate-50/60 space-y-1">
+              <div className="py-8 text-center text-xs text-slate-600 space-y-1">
                 <p className="font-bold text-slate-700">No items in cart</p>
-                <p className="text-[11px] text-slate-500">Click a product or scan a barcode to add items.</p>
+                <p className="text-xs text-slate-600">Click a product or scan a barcode to add items.</p>
               </div>
             ) : (
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -885,14 +885,14 @@ export default function CreateSalePage() {
               {/* Interactive Discount & VAT Controls Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-1">
                 {/* Discount Section */}
-                <div className="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="space-y-1.5 py-1">
                   <div className="flex items-center justify-between">
-                    <Label className="text-[11px] font-extrabold text-slate-700">
+                    <Label className="text-xs font-bold text-slate-700">
                       Discount ({discountType === 'percent' ? '%' : 'Rs.'})
                     </Label>
 
                     {/* Segmented Toggle Button: Rs. | % */}
-                    <div className="inline-flex items-center bg-slate-200 p-0.5 rounded-md text-[10px] font-bold">
+                    <div className="inline-flex items-center bg-slate-200 p-0.5 rounded-md text-[11px] font-bold">
                       <button
                         type="button"
                         disabled={isSubmitting}
@@ -935,21 +935,21 @@ export default function CreateSalePage() {
                   />
 
                   {effectiveOverallDiscount > 0 && (
-                    <div className="text-[10px] text-emerald-700 font-bold font-mono text-right">
+                    <div className="text-[11px] text-emerald-700 font-bold font-mono text-right">
                       - Rs. {formatMoney(effectiveOverallDiscount)}
                     </div>
                   )}
                 </div>
 
                 {/* VAT Section */}
-                <div className="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="space-y-1.5 py-1">
                   <div className="flex items-center justify-between">
-                    <Label className="text-[11px] font-extrabold text-slate-700">
+                    <Label className="text-xs font-bold text-slate-700">
                       VAT ({isVatEnabled ? `${taxRate}%` : 'OFF'})
                     </Label>
 
                     {/* Segmented Toggle Button: OFF | ON */}
-                    <div className="inline-flex items-center bg-slate-200 p-0.5 rounded-md text-[10px] font-bold">
+                    <div className="inline-flex items-center bg-slate-200 p-0.5 rounded-md text-[11px] font-bold">
                       <button
                         type="button"
                         disabled={isSubmitting}
@@ -996,7 +996,7 @@ export default function CreateSalePage() {
                   )}
 
                   {isVatEnabled && (
-                    <div className="text-[10px] text-slate-600 font-bold font-mono text-right">
+                    <div className="text-[11px] text-slate-600 font-bold font-mono text-right">
                       + Rs. {formatMoney(taxAmount)}
                     </div>
                   )}
@@ -1005,7 +1005,7 @@ export default function CreateSalePage() {
 
               {/* Payment Mode Selector Bar */}
               <div className="space-y-1.5 pt-1">
-                <Label className="text-[11px] font-extrabold text-slate-700">Select Payment Method</Label>
+                <Label className="text-xs font-bold text-slate-700">Select Payment Method</Label>
                 <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
@@ -1065,7 +1065,7 @@ export default function CreateSalePage() {
 
               <div className="grid grid-cols-2 gap-2 pt-2">
                 <div>
-                  <Label htmlFor="paymentChannelSelect" className="text-[10px] font-bold text-slate-700">Payment Channel</Label>
+                  <Label htmlFor="paymentChannelSelect" className="text-[11px] font-bold text-slate-700">Payment Channel</Label>
                   <Select
                     value={paymentMethod}
                     disabled={isSubmitting}
@@ -1092,7 +1092,7 @@ export default function CreateSalePage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="amountPaidInput" className="text-[10px] font-bold text-slate-700">Amount Paid (Rs.)</Label>
+                  <Label htmlFor="amountPaidInput" className="text-[11px] font-bold text-slate-700">Amount Paid (Rs.)</Label>
                   <Input
                     id="amountPaidInput"
                     type="number"
@@ -1108,17 +1108,17 @@ export default function CreateSalePage() {
               </div>
 
               {/* Dynamic Payment Mode Summaries */}
-              {paymentMode === 'full_payment' && (
+              {cart.length > 0 && paymentMode === 'full_payment' && (
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-900 space-y-1 text-xs">
                   <div className="font-extrabold flex items-center justify-between text-slate-900">
                     <span className="flex items-center gap-1.5">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Full Payment Summary
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-200 text-slate-900 font-black text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-emerald-200 text-slate-900 font-black text-[11px]">
                       PAID IN FULL
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 text-[11px] pt-1 font-mono">
+                  <div className="grid grid-cols-2 gap-1 text-xs pt-1 font-mono">
                     <div>Grand Total: <span className="font-bold">Rs. {formatMoney(grandTotal)}</span></div>
                     <div>Paid Amount: <span className="font-bold text-emerald-700">Rs. {formatMoney(effectivePaidAmount)}</span></div>
                     <div>Udhaar Due: <span className="font-bold text-slate-700">Rs. 0.00</span></div>
@@ -1127,17 +1127,17 @@ export default function CreateSalePage() {
                 </div>
               )}
 
-              {paymentMode === 'partial_udhaar' && (
+              {cart.length > 0 && paymentMode === 'partial_udhaar' && (
                 <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-slate-900 space-y-1 text-xs">
                   <div className="font-extrabold flex items-center justify-between text-slate-900">
                     <span className="flex items-center gap-1.5">
                       <AlertCircle className="h-4 w-4 text-indigo-600" /> Partial Udhaar Summary
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-indigo-200 text-slate-900 font-black text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-indigo-200 text-slate-900 font-black text-[11px]">
                       PARTIAL / DUE
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 text-[11px] pt-1">
+                  <div className="grid grid-cols-2 gap-1 text-xs pt-1">
                     <div>
                       Customer:{' '}
                       <span className="font-bold text-slate-900">
@@ -1157,17 +1157,17 @@ export default function CreateSalePage() {
                 </div>
               )}
 
-              {paymentMode === 'full_udhaar' && (
+              {cart.length > 0 && paymentMode === 'full_udhaar' && (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-slate-900 space-y-1 text-xs">
                   <div className="font-extrabold flex items-center justify-between text-slate-900">
                     <span className="flex items-center gap-1.5">
                       <CreditCard className="h-4 w-4 text-amber-600" /> Full Udhaar Summary
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-amber-200 text-slate-900 font-black text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-amber-200 text-slate-900 font-black text-[11px]">
                       UNPAID / FULL UDHAAR
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 text-[11px] pt-1">
+                  <div className="grid grid-cols-2 gap-1 text-xs pt-1">
                     <div>
                       Customer:{' '}
                       <span className="font-bold text-slate-900">

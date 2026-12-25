@@ -436,7 +436,7 @@ export default function StockMovementsPage() {
         <div>
           <div className="text-slate-800 text-xs font-medium">{item.reason || 'Routine update'}</div>
           {item.referenceId && (
-            <div className="text-[10px] text-slate-500 font-mono">Ref: {item.referenceId}</div>
+            <div className="text-xs text-slate-600 font-mono">Ref: {item.referenceId}</div>
           )}
         </div>
       ),

@@ -59,7 +59,7 @@ export function SearchInput({
         aria-label={placeholder}
         value={internalValue}
         onChange={handleChange}
-        className="pl-10 pr-9 h-11 bg-white border-slate-300 text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-sm font-medium rounded-lg"
+        className="pl-10 pr-9 h-11 bg-white border-slate-300 text-slate-800 placeholder:text-slate-500 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-sm font-medium rounded-lg"
       />
       {internalValue && (
         <button

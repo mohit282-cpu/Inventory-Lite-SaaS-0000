@@ -401,7 +401,7 @@ export default function SalesPage() {
       key: 'paymentMethod',
       header: 'Payment Method',
       render: (item) => (
-        <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+        <span className="uppercase text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
           {formatPaymentMethod(item.paymentMethod)}
         </span>
       ),

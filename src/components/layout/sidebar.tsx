@@ -316,7 +316,7 @@ export function Sidebar() {
           <div className="flex items-center justify-between text-left">
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-slate-800 truncate">Inventory Lite</div>
-              <div className="text-[11px] font-medium text-slate-600 truncate">v0.1.0 · SaaS Production</div>
+              <div className="text-xs font-medium text-slate-600 truncate">v0.1.0 · SaaS Production</div>
             </div>
             <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
               Online
