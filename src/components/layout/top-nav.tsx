@@ -78,7 +78,7 @@ export function TopNav({ onOpenMobileNav }: TopNavProps) {
                 <div className="text-xs font-bold text-slate-900 leading-tight">
                   {userProfile?.name || user?.name || 'User'}
                 </div>
-                <div className="text-[10px] text-slate-500 truncate max-w-[140px]">
+                <div className="text-[11px] text-slate-600 truncate max-w-[160px]">
                   {user?.email}
                 </div>
               </div>
@@ -88,7 +88,7 @@ export function TopNav({ onOpenMobileNav }: TopNavProps) {
           <DropdownMenuContent align="end" className="w-56 bg-white border-slate-200 text-slate-900 shadow-md">
             <DropdownMenuLabel className="pb-1">
               <div className="font-bold text-slate-900 text-xs">{userProfile?.name || user?.name}</div>
-              <div className="text-[10px] text-slate-500 font-normal">{user?.email}</div>
+              <div className="text-[11px] text-slate-600 font-normal">{user?.email}</div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-slate-100" />
             <DropdownMenuItem asChild>

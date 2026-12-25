@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, Noto_Sans_Devanagari } from "next/font/google"
+import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google"
 import "./globals.css"
 import { AppwriteInitializer } from "@/components/AppwriteInitializer"
 import { AuthProvider } from "@/context/auth-context"
@@ -10,8 +10,9 @@ import { SWRegister } from "@/components/pwa/sw-register"
 import { ExtensionErrorSuppressor } from "@/components/ui/extension-error-suppressor"
 import { ChunkErrorRecovery } from "@/components/ui/chunk-error-recovery"
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-inter",
   fallback: ["system-ui", "sans-serif"],
 })
@@ -67,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="ne" className={`${inter.variable} ${devanagari.variable}`}>
+    <html lang="ne" className={`${jakarta.variable} ${devanagari.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

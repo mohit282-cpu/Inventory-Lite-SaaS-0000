@@ -85,7 +85,7 @@ export function LandingNavbar() {
               </Button>
               <Button
                 asChild
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm text-xs sm:text-sm"
+                className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shadow-sm text-xs sm:text-sm"
               >
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                   <WhatsAppIcon className="h-4 w-4 mr-1.5 shrink-0" />
@@ -103,7 +103,7 @@ export function LandingNavbar() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center h-10 w-10 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors"
+              className="flex items-center justify-center h-10 w-10 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-colors"
               aria-label="Contact on WhatsApp"
             >
               <WhatsAppIcon className="h-5 w-5" />
@@ -185,7 +185,7 @@ export function LandingNavbar() {
                 </Button>
                 <Button
                   asChild
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold min-h-[44px]"
+                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold min-h-[44px]"
                 >
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                     <WhatsAppIcon className="h-4 w-4 mr-1.5 shrink-0" />

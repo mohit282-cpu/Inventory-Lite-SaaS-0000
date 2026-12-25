@@ -149,6 +149,10 @@
     text-wrap: balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   /* Selection color */
   ::selection {
     background-color: rgb(79 70 229 / 0.3);

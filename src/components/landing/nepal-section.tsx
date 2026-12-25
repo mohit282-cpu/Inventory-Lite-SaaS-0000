@@ -41,15 +41,15 @@ export function LandingNepalSection() {
             return (
               <div
                 key={idx}
-                className="p-4 sm:p-5 lg:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-2.5 sm:space-y-3 flex flex-col justify-start hover:border-indigo-300 transition-colors"
+                className="p-4 sm:p-5 lg:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-2.5 flex flex-col justify-start hover:border-indigo-300 transition-colors"
               >
-                <div className="h-8 w-8 sm:h-10 sm:w-10 lg:h-11 lg:w-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 border border-indigo-100">
-                  <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <div className="flex items-center gap-2.5">
+                  <Icon className="h-5 w-5 text-indigo-700 shrink-0" aria-hidden="true" />
+                  <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-snug">
+                    {pt.title}
+                  </h3>
                 </div>
-                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-snug">
-                  {pt.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-[1.7]">
+                <p className="text-xs sm:text-sm text-slate-600 leading-[1.7] text-pretty">
                   {pt.desc}
                 </p>
               </div>

@@ -85,9 +85,9 @@ export function SalesTrendChart({ data, currency = 'NPR' }: SalesTrendChartProps
                 <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} />
+            <XAxis dataKey="date" stroke="#475569" fontSize={11} tickLine={false} />
             <YAxis
-              stroke="#64748b"
+              stroke="#475569"
               fontSize={11}
               tickLine={false}
               width={90}
@@ -139,7 +139,7 @@ export function PaymentMethodsChart({ data, currency = 'NPR' }: PaymentMethodsCh
   if (validMethods.length === 0) {
     return (
       <div className="py-8 px-4 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-        <CreditCard className="h-7 w-7 mx-auto text-slate-400 mb-2 opacity-50" />
+        <CreditCard className="h-7 w-7 mx-auto text-slate-600 mb-2" />
         <h3 className="text-sm font-bold text-slate-900 mb-0.5">No payment data</h3>
         <p className="text-xs text-slate-500 max-w-xs mx-auto">
           Sales volume by payment channel will appear here as payments are recorded.
@@ -254,7 +254,7 @@ export function TopProductsChart({ data, currency = 'NPR' }: TopProductsChartPro
   if (validProducts.length === 0) {
     return (
       <div className="py-8 px-4 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-        <Package className="h-7 w-7 mx-auto text-slate-400 mb-2 opacity-50" />
+        <Package className="h-7 w-7 mx-auto text-slate-600 mb-2" />
         <h3 className="text-sm font-bold text-slate-900 mb-0.5">No Product Sales</h3>
         <p className="text-xs text-slate-500 max-w-xs mx-auto">
           Top-selling products will automatically populate here as sales occur.
@@ -270,13 +270,13 @@ export function TopProductsChart({ data, currency = 'NPR' }: TopProductsChartPro
       <div className="py-5 px-5 border border-slate-200 rounded-xl bg-slate-50/50 space-y-3">
         <div className="flex items-center justify-between">
           <div className="min-w-0 pr-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Top Product #1</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Top Product #1</span>
             <h4 className="text-sm font-bold text-slate-900 truncate" title={item.name}>
               {item.name}
             </h4>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-base font-extrabold text-emerald-600 font-mono">
+            <div className="text-base font-extrabold text-emerald-700 font-mono">
               {formatCurrency(item.revenue, currency)}
             </div>
             <div className="text-[11px] text-slate-500 font-medium">{item.quantity} units sold</div>
@@ -309,10 +309,10 @@ export function TopProductsChart({ data, currency = 'NPR' }: TopProductsChartPro
                 </span>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-xs font-bold font-mono text-emerald-600">
+                <span className="text-xs font-bold font-mono text-emerald-700">
                   {formatCurrency(item.revenue, currency)}
                 </span>
-                <span className="text-[10px] text-slate-500 block">
+                <span className="text-[11px] text-slate-600 block">
                   {item.quantity} {item.quantity === 1 ? 'unit' : 'units'}
                 </span>
               </div>

@@ -37,7 +37,7 @@ export function LandingFooter() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-lg shadow-md transition-colors text-sm min-h-[44px]"
+                className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-lg shadow-md transition-colors text-sm min-h-[44px]"
               >
                 <WhatsAppIcon className="h-4 w-4 shrink-0" />
                 {t('nav.startFree')}

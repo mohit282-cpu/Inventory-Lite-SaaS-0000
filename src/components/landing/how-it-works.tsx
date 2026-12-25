@@ -52,20 +52,14 @@ export function LandingHowItWorks() {
               <div key={idx} className="relative flex flex-col">
                 <div className="h-full p-3.5 sm:p-5 lg:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-2.5 sm:space-y-4 hover:border-indigo-400 hover:shadow-md transition-all">
                   <div className="space-y-2 sm:space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
-                        <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                      </div>
-                      <span className="text-[10px] sm:text-xs font-mono font-bold text-slate-600 bg-slate-100 px-1.5 sm:px-2 py-0.5 rounded">
-                        {item.num}
-                      </span>
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-5 w-5 text-indigo-700 shrink-0" aria-hidden="true" />
+                      <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-snug">
+                        {item.title}
+                      </h3>
                     </div>
 
-                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-snug">
-                      {item.title}
-                    </h3>
-
-                    <p className="text-xs sm:text-sm text-slate-600 leading-[1.6]">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] text-pretty">
                       {item.desc}
                     </p>
                   </div>

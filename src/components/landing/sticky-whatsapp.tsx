@@ -26,7 +26,7 @@ export function StickyWhatsAppCTA() {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2.5 w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-md transition-colors"
+          className="flex items-center justify-center gap-2.5 w-full h-12 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-md transition-colors"
           aria-label={t('nav.startFree')}
         >
           <WhatsAppIcon className="h-5 w-5 shrink-0" />

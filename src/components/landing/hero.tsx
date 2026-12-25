@@ -38,16 +38,16 @@ export function LandingHero() {
           
           {/* Left Column: Headline, Copy & Primary Actions */}
           <div className="lg:col-span-5 text-left space-y-4 sm:space-y-5">
-            <div className="inline-block text-xs sm:text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md border border-indigo-100">
+            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-700">
               {t('hero.badge')}
-            </div>
+            </p>
 
-            <h1 className="text-[1.625rem] sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            <h1 className="text-[1.625rem] sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12] text-balance">
               <span className="block">{t('hero.titleLine1')}</span>
               <span className="block text-indigo-700 mt-1 sm:mt-2">{t('hero.titleLine2')}</span>
             </h1>
 
-            <p className="text-sm sm:text-lg text-slate-700 leading-[1.65] max-w-lg">
+            <p className="text-sm sm:text-lg text-slate-700 leading-[1.65] max-w-lg text-pretty">
               {t('hero.description')}
             </p>
 

@@ -39,20 +39,14 @@ export function LandingProblemSolution() {
                 className="p-4 sm:p-5 lg:p-6 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition-colors"
               >
                 <div className="space-y-2 sm:space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
-                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                    </div>
-                    <span className="text-[10px] sm:text-xs font-mono font-bold text-slate-600 bg-slate-200/80 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md">
-                      {item.number}
-                    </span>
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="h-5 w-5 text-indigo-700 shrink-0" aria-hidden="true" />
+                    <h3 className="text-sm sm:text-base lg:text-xl font-bold text-slate-900 leading-snug">
+                      {item.title.replace(/^\d{2}\s*[—–-]\s*/, '')}
+                    </h3>
                   </div>
 
-                  <h3 className="text-sm sm:text-base lg:text-xl font-bold text-slate-900 leading-snug">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-xs sm:text-sm lg:text-base text-slate-600 leading-[1.65]">
+                  <p className="text-xs sm:text-sm lg:text-base text-slate-600 leading-[1.65] text-pretty">
                     {item.desc}
                   </p>
                 </div>

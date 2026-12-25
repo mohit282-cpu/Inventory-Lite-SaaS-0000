@@ -80,7 +80,7 @@ export function LandingProductPreview() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 min-h-[44px] ${
                   isActive
-                    ? 'bg-indigo-600 text-white ring-2 ring-indigo-400 shadow-lg shadow-indigo-600/30'
+                    ? 'bg-indigo-600 text-white ring-1 ring-indigo-400/70'
                     : 'bg-slate-950 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
                 }`}
               >
@@ -146,7 +146,7 @@ export function LandingProductPreview() {
               </p>
             </div>
 
-            <div className="lg:col-span-6 space-y-2.5 sm:space-y-3 bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-800">
+            <div className="lg:col-span-6 space-y-2.5 sm:space-y-3 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-800 lg:pl-6">
               <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1 sm:mb-2">
                 {t('productPreview.keyBenefits')}
               </h4>

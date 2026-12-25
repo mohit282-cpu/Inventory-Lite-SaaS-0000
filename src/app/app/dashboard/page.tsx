@@ -194,7 +194,7 @@ export default function DashboardPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Welcome back, {firstName}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             Here&apos;s what&apos;s happening with <span className="font-semibold text-slate-900">{businessName}</span> today.
           </p>
         </div>
@@ -469,7 +469,7 @@ export default function DashboardPage() {
                       <td className="py-3 px-3 font-mono font-medium text-indigo-600">
                         {sale.saleNumber ? sale.saleNumber.replace(/^SALE-/, 'Sale-') : sale.$id.slice(0, 8)}
                       </td>
-                      <td className="py-3 px-3 font-mono font-bold text-emerald-600">
+                      <td className="py-3 px-3 font-mono font-bold text-emerald-700">
                         {formatCurrency(sale.total, currency)}
                       </td>
                       <td className="py-3 px-3 font-mono text-slate-600">
@@ -481,7 +481,7 @@ export default function DashboardPage() {
                       <td className="py-3 px-3">
                         <StatusBadge status={sale.status} />
                       </td>
-                      <td className="py-3 px-3 text-right text-xs text-slate-500 font-medium">
+                      <td className="py-3 px-3 text-right text-xs text-slate-600 font-medium">
                         {formatBSDate(sale.createdAt)}
                       </td>
                     </tr>
