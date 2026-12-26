@@ -1,4 +1,5 @@
 {
+  "id": "/app/dashboard",
   "name": "Inventory Lite",
   "short_name": "Inventory Lite",
   "description": "Inventory and business management software for small businesses in Nepal.",
@@ -14,13 +15,13 @@
       "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icons/maskable-icon-512x512.png",
@@ -30,9 +31,9 @@
     },
     {
       "src": "/icons/icon.svg",
-      "sizes": "512x512 192x192 128x128 64x64 32x32",
+      "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
