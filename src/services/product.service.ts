@@ -21,10 +21,56 @@ export class ProductService extends BaseService {
    * Executes a task under strict per-product async queue lock to prevent race conditions.
    * Utilizes an Appwrite 'inventory_locks' collection to ensure atomicity across processes.
    */
+  /**
+   * Checks if an existing lock document is orphaned/stale and removes it if expired.
+   */
+  private async clearStaleLockIfExpired(lockId: string, staleLockMs: number = 15_000): Promise<boolean> {
+    try {
+      const existing: any = await databases.getDocument(
+        DATABASE_ID,
+        COLLECTIONS.INVENTORY_LOCKS,
+        lockId
+      )
+      const createdAtRaw = existing?.createdAt || existing?.$createdAt
+      const createdAtMs = createdAtRaw ? Date.parse(String(createdAtRaw)) : NaN
+      if (Number.isFinite(createdAtMs) && Date.now() - createdAtMs >= staleLockMs) {
+        try {
+          await databases.deleteDocument(DATABASE_ID, COLLECTIONS.INVENTORY_LOCKS, lockId)
+        } catch (delErr: any) {
+          if (delErr?.code !== 404) throw delErr
+        }
+        return true
+      }
+      return false
+    } catch (getErr: any) {
+      if (getErr?.code === 404) return true
+      return false
+    }
+  }
+
+  /**
+   * Releases a lock document with a retry so transient network failures do not leave orphaned locks.
+   */
+  private async releaseStockLock(lockId: string, productId: string): Promise<void> {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await databases.deleteDocument(DATABASE_ID, COLLECTIONS.INVENTORY_LOCKS, lockId)
+        return
+      } catch (deleteErr: any) {
+        if (deleteErr?.code === 404) return
+        if (attempt === 2) {
+          console.error(`Failed to release lock for ${productId}:`, deleteErr)
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
+      }
+    }
+  }
+
   async withStockLock<T>(productId: string, task: () => Promise<T>): Promise<T> {
     const lockId = sanitizeAppwriteDocId(`lock_${productId}`, 'lock')
-    const maxRetries = 10
-    const retryDelayMs = 500
+    const maxRetries = 15
+    const staleLockMs = 15_000
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
@@ -42,7 +88,8 @@ export class ProductService extends BaseService {
         } finally {
           // Always release lock
           try {
-            await databases.deleteDocument(DATABASE_ID, COLLECTIONS.INVENTORY_LOCKS, lockId)
+          // Always release lock (with retry on transient network failures)
+          await this.releaseStockLock(lockId, productId)
           } catch (deleteErr) {
             console.error(`Failed to release lock for ${productId}:`, deleteErr)
           }
@@ -59,6 +106,11 @@ export class ProductService extends BaseService {
           if (attempt === maxRetries) {
             throw new Error(`Timeout acquiring lock for product ${productId}`)
           }
+          const cleared = await this.clearStaleLockIfExpired(lockId, staleLockMs)
+          if (cleared) {
+            continue
+          }
+          const retryDelayMs = 200 + Math.floor(Math.random() * 150)
           await new Promise((resolve) => setTimeout(resolve, retryDelayMs))
           continue
         }
