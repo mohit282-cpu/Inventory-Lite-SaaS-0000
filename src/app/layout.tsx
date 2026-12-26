@@ -105,6 +105,11 @@ export default function RootLayout({
                     e.preventDefault();
                   }
                 }, true);
+                window.addEventListener('beforeinstallprompt', function(e) {
+                  e.preventDefault();
+                  window.__pwaInstallPrompt = e;
+                  window.dispatchEvent(new CustomEvent('pwa-install-ready'));
+                });
               })();
             `,
           }}
