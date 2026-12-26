@@ -197,13 +197,14 @@ export default function CreateSalePage() {
 
   // Memoized Search Filter
   const filteredProducts = useMemo(() => {
-    if (!searchQuery.trim()) return products
+    const safeProducts = Array.isArray(products) ? products.filter((p) => Boolean(p && p.$id)) : []
+    if (!searchQuery.trim()) return safeProducts
     const q = searchQuery.trim().toLowerCase()
-    return products.filter(
+    return safeProducts.filter(
       (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        (p.barcode && p.barcode.toLowerCase().includes(q))
+        String(p.name || '').toLowerCase().includes(q) ||
+        String(p.sku || '').toLowerCase().includes(q) ||
+        String(p.barcode || '').toLowerCase().includes(q)
     )
   }, [searchQuery, products])
 
@@ -272,8 +273,9 @@ export default function CreateSalePage() {
     const code = barcodeInput.trim().toLowerCase()
     const match = products.find(
       (p) =>
-        (p.barcode && p.barcode.toLowerCase() === code) ||
-        p.sku.toLowerCase() === code
+        p &&
+        (String(p.barcode || '').toLowerCase() === code ||
+          String(p.sku || '').toLowerCase() === code)
     )
 
     if (match) {
@@ -757,11 +759,13 @@ export default function CreateSalePage() {
                 </SelectTrigger>
                 <SelectContent className="max-h-48">
                   <SelectItem value="guest">Walk-in Guest</SelectItem>
-                  {customers.map((c) => (
-                    <SelectItem key={c.$id} value={c.$id}>
-                      {c.name} {c.phone ? `(${c.phone})` : ''}
-                    </SelectItem>
-                  ))}
+                  {customers
+                    .filter((c) => Boolean(c && c.$id && String(c.$id).trim() !== ''))
+                    .map((c) => (
+                      <SelectItem key={c.$id} value={c.$id}>
+                        {c.name || 'Unnamed Customer'} {c.phone ? `(${c.phone})` : ''}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
 
@@ -832,7 +836,7 @@ export default function CreateSalePage() {
 
                         {/* Unit Price Rate Input */}
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-slate-500 font-semibold">Rate:</span>
+                          <span className="text-[11px] text-slate-600 font-semibold">Rate:</span>
                           <Input
                             type="number"
                             min="0"
@@ -846,7 +850,7 @@ export default function CreateSalePage() {
 
                         {/* Line Discount Input */}
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-slate-500 font-semibold">Disc:</span>
+                          <span className="text-[11px] text-slate-600 font-semibold">Disc:</span>
                           <Input
                             type="number"
                             min="0"
@@ -1193,7 +1197,7 @@ export default function CreateSalePage() {
               onClick={handleCompleteSale}
               disabled={isSubmitting || cart.length === 0 || isCustomerRequiredMissing}
               aria-label={isSubmitting ? "Completing sale transaction" : "Complete sale and print invoice"}
-              className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm disabled:opacity-50 mt-2 focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="w-full h-12 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-xs disabled:opacity-50 mt-2 focus-visible:ring-2 focus-visible:ring-emerald-600"
             >
               {isSubmitting ? (
                 <>

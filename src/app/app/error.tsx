@@ -115,8 +115,21 @@ export default function AppError({
       </div>
 
       {correlationId && (
-        <div className="text-xs font-mono text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200/80 inline-block">
-          Error Ref: {correlationId}
+        <div className="space-y-2">
+          <div className="text-xs font-mono text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200/80 inline-block">
+            Error Ref: {correlationId}
+          </div>
+          {error?.message && (
+            <details className="text-left max-w-full">
+              <summary className="text-xs text-slate-600 hover:text-slate-900 cursor-pointer text-center font-medium">
+                Technical details
+              </summary>
+              <div className="mt-1.5 text-[11px] font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-md p-2.5 break-words">
+                {error.name ? `${error.name}: ` : ''}
+                {error.message.slice(0, 240)}
+              </div>
+            </details>
+          )}
         </div>
       )}
 
