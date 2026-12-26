@@ -2,7 +2,6 @@ import { BaseService } from './base.service'
 import { COLLECTIONS, databases, DATABASE_ID } from '@/config/appwrite'
 import { Product } from '@/types'
 import { generateBaseSku, findNextSuffix } from '@/lib/sku-generator'
-import { isNotFoundError } from '@/lib/appwrite-errors'
 import { Query } from 'appwrite'
 import { sanitizeAppwriteDocId } from '@/lib/utils'
 import { toMinorUnits, fromMinorUnits } from '@/lib/money'
@@ -37,16 +36,16 @@ export class ProductService extends BaseService {
       if (Number.isFinite(createdAtMs) && Date.now() - createdAtMs >= staleLockMs) {
         try {
           await databases.deleteDocument(DATABASE_ID, COLLECTIONS.INVENTORY_LOCKS, lockId)
-      } catch (delErr: unknown) {
-        if (!isNotFoundError(delErr)) throw delErr
+        } catch (delErr: any) {
+          if (delErr?.code !== 404) throw delErr
+        }
+        return true
       }
-      return true
+      return false
+    } catch (getErr: any) {
+      if (getErr?.code === 404) return true
+      return false
     }
-    return false
-  } catch (getErr: unknown) {
-    if (isNotFoundError(getErr)) return true
-    return false
-  }
   }
 
   /**
@@ -57,8 +56,8 @@ export class ProductService extends BaseService {
       try {
         await databases.deleteDocument(DATABASE_ID, COLLECTIONS.INVENTORY_LOCKS, lockId)
         return
-      } catch (deleteErr: unknown) {
-        if (isNotFoundError(deleteErr)) return
+      } catch (deleteErr: any) {
+        if (deleteErr?.code === 404) return
         if (attempt === 2) {
           console.error(`Failed to release lock for ${productId}:`, deleteErr)
         } else {

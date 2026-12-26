@@ -99,6 +99,7 @@ export class OperationalLogger {
     }
 
     if (params.severity === 'ERROR' || params.severity === 'CRITICAL') {
+      // eslint-disable-next-line no-console
       console.error(`[OPERATIONAL_ALERT] [${event.severity}] [${event.eventName}] (${event.businessId}): ${event.sanitizedMessage}`, event)
     } else if (process.env.NODE_ENV === 'development') {
       // eslint-disable-next-line no-console

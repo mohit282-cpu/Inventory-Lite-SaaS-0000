@@ -153,7 +153,7 @@ export function ProductFormDialog({
       const suggested = generateSku(watch('name'), new Set())
       setValue('sku', suggested, { shouldValidate: false })
     },
-    [isAutoSku, manualSkuEdit, setValue, watch]
+    [isAutoSku, manualSkuEdit]
   )
 
   const handleGenerateSku = () => {

@@ -28,104 +28,100 @@ export function LandingNavbar() {
   const hasPortalAccess = !!user
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/90 backdrop-blur-md transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group" aria-label="Inventory Lite Home">
-          <AppLogo size={36} />
+        <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="Inventory Lite Home">
+          <AppLogo size={34} />
         </Link>
 
-        {/* Desktop Links */}
-        <nav className="hidden md:flex items-center gap-5 lg:gap-8 text-sm font-medium text-slate-600" aria-label="Main navigation">
-          <a href="#product" className="hover:text-slate-900 transition-colors">
+        {/* Desktop Links (show at lg+ so tablet never crowds or wraps) */}
+        <nav
+          className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 shrink-0"
+          aria-label="Main navigation"
+        >
+          <a href="#product" className="whitespace-nowrap hover:text-slate-900 transition-colors">
             {t('nav.product')}
           </a>
-          <a href="#workflow" className="hover:text-slate-900 transition-colors">
+          <a href="#workflow" className="whitespace-nowrap hover:text-slate-900 transition-colors">
             {t('nav.workflow')}
           </a>
-          <a href="#features" className="hover:text-slate-900 transition-colors">
+          <a href="#features" className="whitespace-nowrap hover:text-slate-900 transition-colors">
             {t('nav.features')}
           </a>
-          <a href="#pricing" className="hover:text-slate-900 transition-colors">
+          <a href="#pricing" className="whitespace-nowrap hover:text-slate-900 transition-colors">
             {t('nav.pricing')}
           </a>
-          <a href="#faq" className="hover:text-slate-900 transition-colors">
+          <a href="#faq" className="whitespace-nowrap hover:text-slate-900 transition-colors">
             {t('nav.faq')}
           </a>
         </nav>
 
-        {/* Desktop Controls */}
-        <div className="hidden md:flex items-center gap-3">
-          <LanguageSwitcher />
-
-          {hasPortalAccess ? (
-            <Button
-              asChild
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm text-xs sm:text-sm"
-            >
-              <Link href={activeBusiness || memberships.length > 0 ? "/app/dashboard" : "/onboarding"}>
-                <LayoutDashboard className="mr-2 h-4 w-4 shrink-0" /> {t('nav.goToDashboard')}
-              </Link>
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                asChild
-                className="border-indigo-200 bg-indigo-50/50 text-indigo-700 hover:bg-indigo-100 font-semibold text-xs sm:text-sm"
-              >
-                <Link href="/demo">Try Demo</Link>
-              </Button>
-              <Button
-                variant="ghost"
-                asChild
-                className="text-slate-700 hover:text-slate-900 hover:bg-slate-100 font-medium text-xs sm:text-sm"
-              >
-                <Link href="/auth/login">{t('nav.login')}</Link>
-              </Button>
-              <Button
-                asChild
-                className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shadow-sm text-xs sm:text-sm"
-              >
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon className="h-4 w-4 mr-1.5 shrink-0" />
-                  {t('nav.startFree')}
-                </a>
-              </Button>
-            </>
-          )}
-        </div>
-
-        {/* Mobile Controls: WhatsApp Icon + Language + Hamburger */}
-        <div className="flex md:hidden items-center gap-1.5">
-          {!hasPortalAccess && (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center h-10 w-10 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-colors"
-              aria-label="Contact on WhatsApp"
-            >
-              <WhatsAppIcon className="h-5 w-5" />
-            </a>
-          )}
+        {/* Right Controls: Single LanguageSwitcher + Desktop Actions / Mobile Trigger */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <LanguageSwitcher align="right" />
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-menu"
-            aria-label={t('nav.toggleMenu')}
-          >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+
+          {/* Desktop Action Buttons */}
+          <div className="hidden lg:flex items-center gap-2">
+            {hasPortalAccess ? (
+              <Button asChild size="sm" className="h-9 px-3.5 whitespace-nowrap">
+                <Link href={activeBusiness || memberships.length > 0 ? "/app/dashboard" : "/onboarding"}>
+                  <LayoutDashboard className="mr-1.5 h-4 w-4 shrink-0" />
+                  {t('nav.goToDashboard')}
+                </Link>
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" asChild className="h-9 px-3 whitespace-nowrap">
+                  <Link href="/demo">Try Demo</Link>
+                </Button>
+                <Button variant="ghost" size="sm" asChild className="h-9 px-3 whitespace-nowrap">
+                  <Link href="/auth/login">{t('nav.login')}</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="sm"
+                  className="h-9 px-3.5 bg-emerald-700 hover:bg-emerald-800 text-white whitespace-nowrap"
+                >
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                    <WhatsAppIcon className="h-4 w-4 mr-1.5 shrink-0" />
+                    {t('nav.startFree')}
+                  </a>
+                </Button>
+              </>
+            )}
+          </div>
+
+          {/* Mobile & Tablet Controls */}
+          <div className="flex lg:hidden items-center gap-1.5">
+            {!hasPortalAccess && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center h-9 w-9 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white transition-colors"
+                aria-label="Contact on WhatsApp"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/30"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+              aria-label={t('nav.toggleMenu')}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
-        <div id="mobile-menu" className="md:hidden border-b border-slate-200 bg-white px-4 pt-3 pb-6 space-y-4 animate-fade-in shadow-lg">
+        <div id="mobile-menu" className="lg:hidden border-b border-slate-200 bg-white px-4 pt-3 pb-6 space-y-4 animate-fade-in shadow-lg">
           <nav className="flex flex-col space-y-3 text-sm font-medium text-slate-700" aria-label="Mobile navigation">
             <a
               href="#product"

@@ -81,8 +81,8 @@ describe('WhatsApp Icon & Design System Regression Tests', () => {
       expect(css).not.toContain('@tailwind utilities')
     })
 
-    it('loads tailwind.config.mts via @config', () => {
-      expect(css).toContain('@config "../../tailwind.config.mts"')
+    it('loads legacy tailwind.config.ts via @config', () => {
+      expect(css).toContain('@config "../../tailwind.config.ts"')
     })
 
     it('defines all required CSS custom properties for semantic colors', () => {

@@ -27,10 +27,10 @@ export function LandingNepalSection() {
     <section className="py-10 sm:py-16 lg:py-20 bg-slate-50 border-b border-slate-200 text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7 sm:space-y-10">
         <div className="max-w-4xl text-left space-y-2 sm:space-y-3">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100/80 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md border border-indigo-200">
+          <span className="text-xs font-medium text-indigo-700">
             {t('nepal.badge')}
           </span>
-          <h2 className="text-[1.5rem] sm:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.2]">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-[1.2]">
             {t('nepal.headline')}
           </h2>
         </div>
@@ -41,7 +41,7 @@ export function LandingNepalSection() {
             return (
               <div
                 key={idx}
-                className="p-4 sm:p-5 lg:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-2.5 flex flex-col justify-start hover:border-indigo-300 transition-colors"
+                className="p-4 sm:p-5 lg:p-6 rounded-lg bg-white border border-slate-200/90 shadow-xs space-y-2.5 flex flex-col justify-start hover:border-indigo-300 transition-colors"
               >
                 <div className="flex items-center gap-2.5">
                   <Icon className="h-5 w-5 text-indigo-700 shrink-0" aria-hidden="true" />
