@@ -6,15 +6,15 @@ import { formatCurrency } from '@/lib/utils'
 import { Sale, Customer, Expense, Invoice, Product } from '@/types'
 import { ProfitEstimateReport } from '@/services/analytics.service'
 import dynamic from 'next/dynamic'
-import { WhatDoesThisMean } from '../WhatDoesThisMean'
-import { PrintDisclaimer } from '../PrintDisclaimer'
-import type { MonthlyData } from '../MonthlyFinancialSummary'
-import { WhatNeedsAttention } from '../WhatNeedsAttention'
-import { TraceableMetricCard, TraceableItem } from '../TraceableMetricCard'
-import { YearEndReviewChecklist } from '../YearEndReviewChecklist'
+import { WhatDoesThisMean } from '../what-does-this-mean'
+import { PrintDisclaimer } from '../print-disclaimer'
+import type { MonthlyData } from '../monthly-financial-summary'
+import { WhatNeedsAttention } from '../what-needs-attention'
+import { TraceableMetricCard, TraceableItem } from '../traceable-metric-card'
+import { YearEndReviewChecklist } from '../year-end-review-checklist'
 
 const MonthlyFinancialSummary = dynamic(
-  () => import('../MonthlyFinancialSummary').then((m) => m.MonthlyFinancialSummary),
+  () => import('../monthly-financial-summary').then((m) => m.MonthlyFinancialSummary),
   { ssr: false, loading: () => <div className="h-[400px] w-full bg-slate-100 animate-pulse rounded-xl" /> }
 )
 import { analyzeBusinessHealth } from '@/lib/report-auditor'

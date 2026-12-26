@@ -1,20 +1,20 @@
 "use client"
 
 import dynamic from 'next/dynamic'
-import { ExecutiveSummary } from '../ExecutiveSummary'
-import type { MonthlyData } from '../MonthlyFinancialSummary'
+import { ExecutiveSummary } from '../executive-summary'
+import type { MonthlyData } from '../monthly-financial-summary'
 
 const MonthlyFinancialSummary = dynamic(
-  () => import('../MonthlyFinancialSummary').then((m) => m.MonthlyFinancialSummary),
+  () => import('../monthly-financial-summary').then((m) => m.MonthlyFinancialSummary),
   { ssr: false, loading: () => <div className="h-[400px] w-full bg-slate-100 animate-pulse rounded-xl" /> }
 )
-import { SalesRegister } from '../SalesRegister'
-import { ReconciliationReport } from '../ReconciliationReport'
-import { CustomerDuesReport } from '../CustomerDuesReport'
-import { InventoryReport } from '../InventoryReport'
-import { ExpenseReport } from '../ExpenseReport'
-import { AuditHealth } from '../AuditHealth'
-import { PrintDisclaimer } from '../PrintDisclaimer'
+import { SalesRegister } from '../sales-register'
+import { ReconciliationReport } from '../reconciliation-report'
+import { CustomerDuesReport } from '../customer-dues-report'
+import { InventoryReport } from '../inventory-report'
+import { ExpenseReport } from '../expense-report'
+import { AuditHealth } from '../audit-health'
+import { PrintDisclaimer } from '../print-disclaimer'
 import { Sale, Customer, Expense, Invoice, Product } from '@/types'
 import { ProfitEstimateReport, PaymentMethodPoint } from '@/services/analytics.service'
 import { ShieldCheck } from 'lucide-react'

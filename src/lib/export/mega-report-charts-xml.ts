@@ -137,7 +137,6 @@ export async function injectCharts(
   try {
     return await doInject(asBuffer(buf), charts)
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.error('[mega-report] chart injection failed; using chart-free workbook.', err)
     return asBuffer(buf)
   }

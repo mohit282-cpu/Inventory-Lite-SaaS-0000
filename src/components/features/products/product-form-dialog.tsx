@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { productFormSchema } from '@/lib/validations'
 import { z } from 'zod'
-import { generateSku } from '@/lib/skuGenerator'
+import { generateSku } from '@/lib/sku-generator'
 import {
   Dialog,
   DialogContent,
@@ -153,7 +153,7 @@ export function ProductFormDialog({
       const suggested = generateSku(watch('name'), new Set())
       setValue('sku', suggested, { shouldValidate: false })
     },
-    [isAutoSku, manualSkuEdit]
+    [isAutoSku, manualSkuEdit, setValue, watch]
   )
 
   const handleGenerateSku = () => {

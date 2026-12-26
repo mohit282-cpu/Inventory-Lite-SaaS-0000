@@ -24,7 +24,7 @@ import {
   getEventBadgeConfig,
   formatAuditValue,
 } from '@/lib/audit-formatters'
-import { AuditMetadataViewer } from './AuditMetadataViewer'
+import { AuditMetadataViewer } from './audit-metadata-viewer'
 
 export interface DrillDownItem {
   type: 'invoice' | 'payment' | 'vat' | 'stock' | 'customer' | 'supplier' | 'audit_log'

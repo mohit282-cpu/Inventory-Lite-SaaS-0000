@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { usePWAInstall } from '@/hooks/usePWAInstall'
+import { usePWAInstall } from '@/hooks/use-pwa-install'
 import { Button } from '@/components/ui/button'
 import { Download, Share2, PlusSquare, CheckCircle2, X, MoreVertical } from 'lucide-react'
 

@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Invoice, Sale } from '@/types'
 import { CheckCircle2, AlertTriangle, AlertCircle } from 'lucide-react'
-import { WhatDoesThisMean } from './WhatDoesThisMean'
+import { WhatDoesThisMean } from './what-does-this-mean'
 
 export interface AuditHealthProps {
   sales: Sale[]

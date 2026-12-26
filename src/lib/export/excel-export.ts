@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs'
 import { Sale, Invoice, Expense, Product, Customer } from '@/types'
-import { MonthlyData } from '@/components/features/reports/MonthlyFinancialSummary'
+import { MonthlyData } from '@/components/features/reports/monthly-financial-summary'
 import { ProfitEstimateReport, PaymentMethodPoint } from '@/services/analytics.service'
 
 export interface ExportDataPayload {

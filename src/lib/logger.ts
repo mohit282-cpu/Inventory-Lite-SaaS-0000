@@ -141,6 +141,7 @@ export const logger = {
     if (process.env.NODE_ENV === 'development') {
       const timestamp = new Date().toISOString()
       const category = context.category || 'RUNTIME'
+      // eslint-disable-next-line no-console
       console.info(`[${category}] [INFO] ${timestamp} ${message}:`, context)
     }
   },

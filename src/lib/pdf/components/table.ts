@@ -100,7 +100,6 @@ export function drawTable(doc: jsPDF, opts: PdfTableOptions): number {
 
   const sumWidths = columns.reduce((sum, c) => sum + (c.width || 0), 0)
   if (sumWidths > 0 && sumWidths > tableWidth + 0.5) {
-    /* eslint-disable-next-line no-console */
     console.warn(
       `[PDF Table Warning] Total column widths (${sumWidths}mm) exceed printable width (${tableWidth}mm).`
     )

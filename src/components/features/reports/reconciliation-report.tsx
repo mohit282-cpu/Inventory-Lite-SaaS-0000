@@ -6,7 +6,7 @@ import { PaymentMethodPoint } from '@/services/analytics.service'
 import { Sale } from '@/types'
 import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
-import { WhatDoesThisMean } from './WhatDoesThisMean'
+import { WhatDoesThisMean } from './what-does-this-mean'
 
 export interface ReconciliationReportProps {
   salesTotal: number

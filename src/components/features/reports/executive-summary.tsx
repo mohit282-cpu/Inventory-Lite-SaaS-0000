@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils'
 import { Activity, DollarSign, Users } from 'lucide-react'
 import Link from 'next/link'
-import { WhatDoesThisMean } from './WhatDoesThisMean'
+import { WhatDoesThisMean } from './what-does-this-mean'
 
 export interface ExecutiveSummaryProps {
   metrics: {

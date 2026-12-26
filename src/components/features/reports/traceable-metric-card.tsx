@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils'
-import { WhatDoesThisMean } from './WhatDoesThisMean'
+import { WhatDoesThisMean } from './what-does-this-mean'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { ExternalLink, ListFilter } from 'lucide-react'
