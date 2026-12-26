@@ -36,7 +36,7 @@ jobs:
         run: npx tsx scripts/backup-appwrite.ts
 
       - name: Upload encrypted backup artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: appwrite-backup-${{ github.run_id }}
           path: backups/backup-*.json.gz
