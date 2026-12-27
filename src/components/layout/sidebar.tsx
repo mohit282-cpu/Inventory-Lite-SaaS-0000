@@ -275,6 +275,7 @@ export function Sidebar() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        prefetch={false}
                         aria-current={isActive ? 'page' : undefined}
                         className={`group relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${
                           isActive

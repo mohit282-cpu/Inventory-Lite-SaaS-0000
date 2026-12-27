@@ -35,6 +35,7 @@ export function MobileBottomBar({ onOpenMore }: MobileBottomBarProps) {
               <Link
                 key={tab.href}
                 href={tab.href}
+                prefetch={false}
                 className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all min-h-[48px] ${
                   isActive
                     ? 'bg-indigo-600 text-white font-extrabold shadow-sm'
@@ -51,6 +52,7 @@ export function MobileBottomBar({ onOpenMore }: MobileBottomBarProps) {
             <Link
               key={tab.href}
               href={tab.href}
+              prefetch={false}
               className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all min-h-[48px] ${
                 isActive
                   ? 'text-indigo-600 bg-indigo-50/80 font-bold'

@@ -21,6 +21,7 @@ const devanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-devanagari",
+  preload: false,
   fallback: ["Kalimati", "Mangal", "sans-serif"],
 })
 
