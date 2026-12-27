@@ -25,9 +25,6 @@ import {
   Check,
   RefreshCw,
   AlertTriangle,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
   X,
   Package,
   ChevronLeft,
@@ -68,8 +65,8 @@ export default function ProductsPage() {
   const [errorMessage, setErrorMessage] = useState<string>('')
 
   // Sorting & Pagination State
-  const [sortColumn, setSortColumn] = useState<SortColumn>('name')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const [sortColumn] = useState<SortColumn>('name')
+  const [sortDirection] = useState<SortDirection>('asc')
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [itemsPerPage, setItemsPerPage] = useState<number>(10)
   const [copiedSku, setCopiedSku] = useState<string | null>(null)
@@ -138,16 +135,6 @@ export default function ProductsPage() {
   }, [debouncedSearchQuery, selectedCategoryFilter, selectedStatusFilter, itemsPerPage])
 
   const currency = activeBusiness?.currency || 'NPR'
-
-  // Handle Sort Toggle
-  const handleSort = (col: SortColumn) => {
-    if (sortColumn === col) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortColumn(col)
-      setSortDirection('asc')
-    }
-  }
 
   // Handle Copy SKU
   const handleCopySku = (sku: string, productName: string, e: React.MouseEvent) => {
@@ -328,20 +315,7 @@ export default function ProductsPage() {
   const columns: Column<Product>[] = [
     {
       key: 'name',
-      header: (
-        <button
-          type="button"
-          onClick={() => handleSort('name')}
-          className="flex items-center gap-1.5 font-extrabold text-slate-700 hover:text-slate-900 focus:outline-none"
-        >
-          <span>Product Name</span>
-          {sortColumn === 'name' ? (
-            sortDirection === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-indigo-600" /> : <ArrowDown className="h-3.5 w-3.5 text-indigo-600" />
-          ) : (
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 opacity-60" />
-          )}
-        </button>
-      ),
+      header: 'Product Name',
       sortable: true,
       render: (item) => (
         <div className="space-y-0.5">
@@ -374,20 +348,7 @@ export default function ProductsPage() {
     },
     {
       key: 'sellingPrice',
-      header: (
-        <button
-          type="button"
-          onClick={() => handleSort('sellingPrice')}
-          className="flex items-center gap-1.5 font-extrabold text-slate-700 hover:text-slate-900 focus:outline-none"
-        >
-          <span>Selling Price</span>
-          {sortColumn === 'sellingPrice' ? (
-            sortDirection === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-indigo-600" /> : <ArrowDown className="h-3.5 w-3.5 text-indigo-600" />
-          ) : (
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 opacity-60" />
-          )}
-        </button>
-      ),
+      header: 'Selling Price',
       sortable: true,
       render: (item) => (
         <span className="font-mono font-bold text-emerald-700 text-xs">
@@ -397,20 +358,7 @@ export default function ProductsPage() {
     },
     {
       key: 'stockQuantity',
-      header: (
-        <button
-          type="button"
-          onClick={() => handleSort('stockQuantity')}
-          className="flex items-center gap-1.5 font-extrabold text-slate-700 hover:text-slate-900 focus:outline-none"
-        >
-          <span>In Stock</span>
-          {sortColumn === 'stockQuantity' ? (
-            sortDirection === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-indigo-600" /> : <ArrowDown className="h-3.5 w-3.5 text-indigo-600" />
-          ) : (
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 opacity-60" />
-          )}
-        </button>
-      ),
+      header: 'In Stock',
       sortable: true,
       render: (item) => {
         const threshold = item.lowStockThreshold ?? 5

@@ -19,9 +19,6 @@ import {
   Edit,
   Trash2,
   Eye,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
   Users,
   Filter,
   X,
@@ -59,8 +56,8 @@ export default function CustomersPage() {
   const [errorMessage, setErrorMessage] = useState<string>('')
 
   // Sorting & Pagination State
-  const [sortColumn, setSortColumn] = useState<SortColumn>('name')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const [sortColumn] = useState<SortColumn>('name')
+  const [sortDirection] = useState<SortDirection>('asc')
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [itemsPerPage, setItemsPerPage] = useState<number>(10)
 
@@ -120,16 +117,6 @@ export default function CustomersPage() {
   }, [debouncedSearchQuery, itemsPerPage])
 
   const currency = activeBusiness?.currency || 'NPR'
-
-  // Handle Sort Toggle
-  const handleSort = (col: SortColumn) => {
-    if (sortColumn === col) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortColumn(col)
-      setSortDirection('asc')
-    }
-  }
 
   // Clear search filter handler
   const handleClearSearch = () => {
@@ -260,20 +247,7 @@ export default function CustomersPage() {
   const columns: Column<Customer>[] = [
     {
       key: 'name',
-      header: (
-        <button
-          type="button"
-          onClick={() => handleSort('name')}
-          className="flex items-center gap-1.5 font-extrabold text-slate-700 hover:text-slate-900 focus:outline-none"
-        >
-          <span>Customer Name</span>
-          {sortColumn === 'name' ? (
-            sortDirection === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-indigo-600" /> : <ArrowDown className="h-3.5 w-3.5 text-indigo-600" />
-          ) : (
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 opacity-60" />
-          )}
-        </button>
-      ),
+      header: 'Customer Name',
       sortable: true,
       render: (item) => (
         <div>
@@ -324,20 +298,7 @@ export default function CustomersPage() {
     },
     {
       key: 'totalDue',
-      header: (
-        <button
-          type="button"
-          onClick={() => handleSort('totalDue')}
-          className="flex items-center gap-1.5 font-extrabold text-slate-700 hover:text-slate-900 focus:outline-none"
-        >
-          <span>Balance Due</span>
-          {sortColumn === 'totalDue' ? (
-            sortDirection === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-indigo-600" /> : <ArrowDown className="h-3.5 w-3.5 text-indigo-600" />
-          ) : (
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 opacity-60" />
-          )}
-        </button>
-      ),
+      header: 'Balance Due',
       sortable: true,
       render: (item) => {
         const due = item.totalDue ?? item.dueAmount ?? 0

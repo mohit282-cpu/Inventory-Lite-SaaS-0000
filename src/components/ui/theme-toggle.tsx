@@ -12,10 +12,8 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   useEffect(() => {
     if (typeof window === 'undefined') return
     const saved = localStorage.getItem(THEME_STORAGE_KEY)
-    const prefersDark =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
-    const initial = saved === 'dark' || (!saved && prefersDark) ? 'dark' : 'light'
+    // Default to light mode unless the user explicitly opted into dark mode
+    const initial = saved === 'dark' ? 'dark' : 'light'
     setTheme(initial)
     document.documentElement.classList.toggle('dark', initial === 'dark')
   }, [])

@@ -6,12 +6,11 @@
  * stale ChunkLoadError / "Unable to load Sales Terminal" crashes in the PWA.
  */
 
-const CACHE_NAME = 'inventory-lite-v3'
+const CACHE_NAME = 'inventory-lite-v4'
 const STATIC_ASSETS = [
   '/manifest.json',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
-  '/icons/icon.svg',
   '/favicon.ico',
 ]
 

@@ -99,9 +99,28 @@ export class UserService extends BaseService {
     return await promise
   }
 
+  private parseUserDoc(doc: any): AppUser {
+    let preferences: UserPreferences = {
+      theme: 'system',
+      language: 'en',
+      notifications: { email: true, push: true },
+    }
+    if (doc.preferences) {
+      try {
+        preferences = typeof doc.preferences === 'string' ? JSON.parse(doc.preferences) : doc.preferences
+      } catch {
+        // Fall back to default preferences if malformed JSON
+      }
+    }
+    return {
+      ...doc,
+      preferences,
+    } as AppUser
+  }
+
   /**
-   * Get user profile by user ID
-   * Uses list with Query.equal('$id', userId) to prevent browser 404 console errors.
+   * Get user profile by user ID.
+   * Uses list with Query.equal('$id', userId) to avoid browser 404 console errors.
    */
   async getUserProfile(userId: string): Promise<AppUser | null> {
     try {
@@ -109,25 +128,8 @@ export class UserService extends BaseService {
       if (!docs || docs.length === 0) {
         return null
       }
-
-      const doc = docs[0]
-      let preferences: UserPreferences = {
-        theme: 'system',
-        language: 'en',
-        notifications: { email: true, push: true },
-      }
-      if (doc.preferences) {
-        try {
-          preferences = typeof doc.preferences === 'string' ? JSON.parse(doc.preferences) : doc.preferences
-        } catch {
-          // If parsing fails, fall back to default
-        }
-      }
-      return {
-        ...doc,
-        preferences,
-      } as AppUser
-    } catch (error) {
+      return this.parseUserDoc(docs[0])
+    } catch {
       return null
     }
   }

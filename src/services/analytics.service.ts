@@ -84,6 +84,15 @@ export interface DetailedProfitReport extends ProfitEstimateReport {
   categoryBreakdown: CategoryProfitBreakdown[]
 }
 
+function toLocalDateKey(input: Date | string): string {
+  const d = input instanceof Date ? input : new Date(input)
+  if (Number.isNaN(d.getTime())) return ''
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 export class AnalyticsService {
   /**
    * Get core real-time dashboard KPIs for a business (P2 completeness: query full dataset)
@@ -97,16 +106,16 @@ export class AnalyticsService {
     ])
 
     const now = new Date()
-    const todayStr = now.toISOString().slice(0, 10)
-    const monthStr = now.toISOString().slice(0, 7)
+    const todayStr = toLocalDateKey(now)
+    const monthStr = todayStr.slice(0, 7)
 
     let todaySales = 0
     let thisMonthSales = 0
 
     for (const sale of sales) {
       if (sale.status === 'cancelled') continue
-      const saleDate = (sale.createdAt || '').slice(0, 10)
-      const saleMonth = (sale.createdAt || '').slice(0, 7)
+      const saleDate = sale.createdAt ? toLocalDateKey(sale.createdAt) : ''
+      const saleMonth = saleDate.slice(0, 7)
 
       if (saleDate === todayStr) {
         todaySales += sale.total || 0
@@ -159,13 +168,13 @@ export class AnalyticsService {
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date()
       d.setDate(now.getDate() - i)
-      const key = d.toISOString().slice(0, 10)
+      const key = toLocalDateKey(d)
       dateMap.set(key, { revenue: 0, count: 0 })
     }
 
     for (const sale of sales) {
       if (sale.status === 'cancelled') continue
-      const key = (sale.createdAt || '').slice(0, 10)
+      const key = sale.createdAt ? toLocalDateKey(sale.createdAt) : ''
       if (dateMap.has(key)) {
         const curr = dateMap.get(key)!
         curr.revenue += sale.total || 0
@@ -175,7 +184,8 @@ export class AnalyticsService {
 
     const points: SalesChartPoint[] = []
     for (const [date, val] of dateMap.entries()) {
-      const d = new Date(date)
+      const [y, m, dayNum] = date.split('-').map(Number)
+      const d = new Date(y, (m || 1) - 1, dayNum || 1)
       const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
       points.push({
         date: label,
@@ -188,30 +198,30 @@ export class AnalyticsService {
   }
 
   /**
-   * Get top selling products aggregated from sale item snapshots
+   * Get top selling products aggregated from sale item snapshots (single batched query — no N+1)
    */
   async getTopSellingProducts(businessId: string, limit = 5): Promise<TopProductPoint[]> {
-    const sales = await saleService.listAllSales(businessId)
+    const [sales, allItems] = await Promise.all([
+      saleService.listAllSales(businessId),
+      saleItemService.listAll<any>(businessId),
+    ])
+
+    const activeSaleIds = new Set(
+      sales.filter((s) => s.status !== 'cancelled').map((s) => s.$id)
+    )
     const productAggMap = new Map<string, { name: string; quantity: number; revenue: number }>()
 
-    for (const sale of sales) {
-      if (sale.status === 'cancelled') continue
-      try {
-        const items = await saleItemService.listSaleItems(sale.$id, businessId)
-        for (const item of items) {
-          const key = item.productNameSnapshot || item.productId
-          const existing = productAggMap.get(key) || {
-            name: item.productNameSnapshot || 'Unknown Product',
-            quantity: 0,
-            revenue: 0,
-          }
-          existing.quantity += item.quantity || 0
-          existing.revenue += item.total || 0
-          productAggMap.set(key, existing)
-        }
-      } catch (err) {
-        console.warn(`Could not load sale items for sale ${sale.$id}:`, err)
+    for (const item of allItems) {
+      if (!activeSaleIds.has(item.saleId)) continue
+      const key = item.productNameSnapshot || item.productId
+      const existing = productAggMap.get(key) || {
+        name: item.productNameSnapshot || 'Unknown Product',
+        quantity: 0,
+        revenue: 0,
       }
+      existing.quantity += item.quantity || 0
+      existing.revenue += item.total || 0
+      productAggMap.set(key, existing)
     }
 
     const sorted = Array.from(productAggMap.values())
