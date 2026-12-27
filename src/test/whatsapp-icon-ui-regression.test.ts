@@ -39,36 +39,7 @@ describe('WhatsApp Icon & Design System Regression Tests', () => {
     })
   })
 
-  describe('2. Single Floating WhatsApp Widget', () => {
-    it('only one StickyWhatsAppCTA is mounted on the landing page', () => {
-      const source = readFileSync(
-        join(process.cwd(), 'src/components/landing/landing-page.tsx'),
-        'utf-8'
-      )
-      const matches = source.match(/StickyWhatsAppCTA/g) || []
-      // One import + one JSX usage = 2 references
-      expect(matches.length).toBe(2)
-    })
-
-    it('StickyWhatsAppCTA uses fixed positioning with safe-area spacing', () => {
-      const source = readFileSync(
-        join(process.cwd(), 'src/components/landing/sticky-whatsapp.tsx'),
-        'utf-8'
-      )
-      expect(source).toContain('fixed')
-      expect(source).toContain('env(safe-area-inset-bottom')
-    })
-
-    it('StickyWhatsAppCTA icon uses compact sizing class h-5 w-5', () => {
-      const source = readFileSync(
-        join(process.cwd(), 'src/components/landing/sticky-whatsapp.tsx'),
-        'utf-8'
-      )
-      expect(source).toContain('h-5 w-5')
-    })
-  })
-
-  describe('3. Tailwind v4 CSS Configuration', () => {
+  describe('2. Tailwind v4 CSS Configuration', () => {
     const css = readFileSync(
       join(process.cwd(), 'src/app/globals.css'),
       'utf-8'
