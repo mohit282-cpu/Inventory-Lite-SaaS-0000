@@ -14,8 +14,6 @@ import {
   TopProductPoint,
   PaymentMethodPoint,
 } from '@/services/analytics.service'
-import { saleService } from '@/services/sale.service'
-import { productService } from '@/services/product.service'
 import { Sale, Product } from '@/types'
 import { formatBSDate } from '@/lib/date/bs-date'
 import { formatCurrency, formatPaymentMethodLabel } from '@/lib/utils'
@@ -92,21 +90,17 @@ export default function DashboardPage() {
     setIsLoading(true)
     setIsError(false)
 
+    let activeSaleIds: string[] = []
     try {
-      // Stage 1: Critical KPIs & Recent Activity
-      const [m, recentSalesList, prodsList] = await Promise.all([
-        analyticsService.getDashboardMetrics(bId),
-        saleService.listSales(bId, { limit: 5 }),
-        productService.listProducts(bId, { limit: 50 }),
-      ])
+      // Single batched fetch for KPIs, recent sales, low stock, trend, and payment methods
+      const bundle = await analyticsService.getDashboardBundle(bId, 7)
 
-      setMetrics(m)
-      setRecentSales(recentSalesList)
-
-      const alerts = prodsList.filter(
-        (p) => (p.stockQuantity || 0) <= (p.lowStockThreshold ?? 5)
-      )
-      setLowStockList(alerts.slice(0, 5))
+      setMetrics(bundle.metrics)
+      setRecentSales(bundle.recentSales)
+      setLowStockList(bundle.lowStockProducts)
+      setSalesTrend(bundle.salesTrend)
+      setPaymentMethods(bundle.paymentMethods)
+      activeSaleIds = bundle.activeSaleIds
       setIsLoading(false)
     } catch (err) {
       console.error('Failed to load critical dashboard metrics:', err)
@@ -115,17 +109,14 @@ export default function DashboardPage() {
       return
     }
 
-    // Stage 2: Secondary Analytics & Charts
+    // Stage 2: Top products using pre-fetched active sale IDs (single sale_items query)
     try {
-      const [trend, topProds, payMethods] = await Promise.all([
-        analyticsService.getSalesChartData(bId, 7),
-        analyticsService.getTopSellingProducts(bId, 5),
-        analyticsService.getSalesByPaymentMethod(bId),
-      ])
-
-      setSalesTrend(trend)
+      const topProds = await analyticsService.getTopSellingProductsForSales(
+        bId,
+        activeSaleIds,
+        5
+      )
       setTopProducts(topProds)
-      setPaymentMethods(payMethods)
     } catch (err) {
       console.error('Failed to load secondary dashboard charts:', err)
     }

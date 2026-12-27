@@ -957,25 +957,23 @@ export async function setupDatabase() {
   for (const schema of COLLECTIONS_SCHEMA) {
     const colCheck = await apiRequest(`/databases/${DATABASE_ID}/collections/${schema.id}`)
     
-    // Enforce strict principle-of-least-privilege permissions
+    // Enforce strict Row Level Security (documentSecurity: true):
+    // Do NOT grant collection-level read/update/delete to "users" — in Appwrite,
+    // collection permissions are OR-combined with document permissions and would
+    // bypass row-level isolation. Only grant create; per-row permissions are set
+    // by BaseService.create() using Role.user(userId).
     let defaultPermissions = [
-      'read("users")',
       'create("users")',
-      'update("users")',
-      'delete("users")',
     ]
 
     if (schema.id === 'contact_submissions' || schema.id === 'newsletter_subscriptions') {
+      // Public write-only marketing forms: visitors can submit, only API key / row owner can read
       defaultPermissions = [
         'create("any")',
-        'read("users")',
-        'update("users")',
-        'delete("users")',
       ]
     } else if (schema.id === 'audit_logs') {
-      // Audit logs are append-only and cannot be updated or deleted
+      // Audit logs are append-only (no update/delete at collection level)
       defaultPermissions = [
-        'read("users")',
         'create("users")',
       ]
     }

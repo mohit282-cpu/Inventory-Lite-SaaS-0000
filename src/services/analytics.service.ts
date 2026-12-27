@@ -4,6 +4,7 @@ import { saleService } from './sale.service'
 import { saleItemService } from './sale-item.service'
 import { expenseService } from './expense.service'
 import { categoryService } from './category.service'
+import { Product, Sale } from '@/types'
 
 export interface DashboardMetrics {
   todaySales: number
@@ -93,7 +94,193 @@ function toLocalDateKey(input: Date | string): string {
   return `${year}-${month}-${day}`
 }
 
+export interface DashboardBundle {
+  metrics: DashboardMetrics
+  recentSales: Sale[]
+  lowStockProducts: Product[]
+  salesTrend: SalesChartPoint[]
+  paymentMethods: PaymentMethodPoint[]
+  activeSaleIds: string[]
+}
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cash: 'Cash',
+  bank_transfer: 'Bank Transfer / Fonepay',
+  card: 'Card Payment',
+  digital_wallet: 'Digital Wallet',
+  eSewa: 'eSewa',
+  Khalti: 'Khalti',
+  credit: 'Credit / Udhaar',
+  other: 'Other Method',
+}
+
+function computeSalesTrend(sales: Sale[], days = 7): SalesChartPoint[] {
+  const now = new Date()
+  const dateMap = new Map<string, { revenue: number; count: number }>()
+
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(now.getDate() - i)
+    dateMap.set(toLocalDateKey(d), { revenue: 0, count: 0 })
+  }
+
+  for (const sale of sales) {
+    if (sale.status === 'cancelled') continue
+    const key = sale.createdAt ? toLocalDateKey(sale.createdAt) : ''
+    if (dateMap.has(key)) {
+      const curr = dateMap.get(key)!
+      curr.revenue += sale.total || 0
+      curr.count += 1
+    }
+  }
+
+  const points: SalesChartPoint[] = []
+  for (const [date, val] of dateMap.entries()) {
+    const [y, m, dayNum] = date.split('-').map(Number)
+    const d = new Date(y, (m || 1) - 1, dayNum || 1)
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    points.push({
+      date: label,
+      revenue: Math.round(val.revenue * 100) / 100,
+      count: val.count,
+    })
+  }
+
+  return points
+}
+
+function computePaymentMethods(sales: Sale[]): PaymentMethodPoint[] {
+  const map = new Map<string, { count: number; total: number }>()
+  Object.keys(PAYMENT_METHOD_LABELS).forEach((k) => map.set(k, { count: 0, total: 0 }))
+
+  for (const sale of sales) {
+    if (sale.status === 'cancelled') continue
+    const method = sale.paymentMethod || 'cash'
+    const curr = map.get(method) || { count: 0, total: 0 }
+    curr.count += 1
+    curr.total += sale.total || 0
+    map.set(method, curr)
+  }
+
+  const points: PaymentMethodPoint[] = []
+  for (const [method, val] of map.entries()) {
+    if (val.count > 0 || sales.length === 0) {
+      points.push({
+        method,
+        name: PAYMENT_METHOD_LABELS[method] || method,
+        count: val.count,
+        total: Math.round(val.total * 100) / 100,
+      })
+    }
+  }
+
+  return points
+}
+
 export class AnalyticsService {
+  /**
+   * Fetch all core dashboard data in a single round-trip batch (4 queries instead of 10+).
+   * Eliminates duplicate fetches for sales, products, customers, and expenses.
+   */
+  async getDashboardBundle(businessId: string, days = 7): Promise<DashboardBundle> {
+    const [products, customers, sales, expenseSum] = await Promise.all([
+      productService.listAllProducts(businessId),
+      customerService.listAllCustomers(businessId),
+      saleService.listAllSales(businessId),
+      expenseService.getExpenseSummary(businessId),
+    ])
+
+    const now = new Date()
+    const todayStr = toLocalDateKey(now)
+    const monthStr = todayStr.slice(0, 7)
+
+    let todaySales = 0
+    let thisMonthSales = 0
+    const activeSaleIds: string[] = []
+
+    for (const sale of sales) {
+      if (sale.status === 'cancelled') continue
+      activeSaleIds.push(sale.$id)
+      const saleDate = sale.createdAt ? toLocalDateKey(sale.createdAt) : ''
+      const saleMonth = saleDate.slice(0, 7)
+
+      if (saleDate === todayStr) {
+        todaySales += sale.total || 0
+      }
+      if (saleMonth === monthStr) {
+        thisMonthSales += sale.total || 0
+      }
+    }
+
+    let lowStockCount = 0
+    let outOfStockCount = 0
+    const lowStockList: Product[] = []
+
+    for (const prod of products) {
+      const qty = prod.stockQuantity || 0
+      const threshold = prod.lowStockThreshold ?? 5
+      if (qty === 0) {
+        outOfStockCount++
+        lowStockList.push(prod)
+      } else if (qty <= threshold) {
+        lowStockCount++
+        lowStockList.push(prod)
+      }
+    }
+
+    const totalDue = customers.reduce((sum, c) => sum + (c.totalDue || 0), 0)
+
+    return {
+      metrics: {
+        todaySales: Math.round(todaySales * 100) / 100,
+        thisMonthSales: Math.round(thisMonthSales * 100) / 100,
+        todayExpenses: expenseSum.todayExpenses,
+        thisMonthExpenses: expenseSum.thisMonthExpenses,
+        totalProducts: products.length,
+        lowStockProducts: lowStockCount,
+        outOfStockProducts: outOfStockCount,
+        totalCustomers: customers.length,
+        totalDue: Math.round(totalDue * 100) / 100,
+      },
+      recentSales: sales.slice(0, 5),
+      lowStockProducts: lowStockList.slice(0, 5),
+      salesTrend: computeSalesTrend(sales, days),
+      paymentMethods: computePaymentMethods(sales),
+      activeSaleIds,
+    }
+  }
+
+  /**
+   * Get top selling products using pre-fetched active sale IDs (1 query instead of 2).
+   */
+  async getTopSellingProductsForSales(
+    businessId: string,
+    activeSaleIds: string[],
+    limit = 5
+  ): Promise<TopProductPoint[]> {
+    if (activeSaleIds.length === 0) return []
+    const allItems = await saleItemService.listAll<any>(businessId)
+    const activeSet = new Set(activeSaleIds)
+    const productAggMap = new Map<string, { name: string; quantity: number; revenue: number }>()
+
+    for (const item of allItems) {
+      if (!activeSet.has(item.saleId)) continue
+      const key = item.productNameSnapshot || item.productId
+      const existing = productAggMap.get(key) || {
+        name: item.productNameSnapshot || 'Unknown Product',
+        quantity: 0,
+        revenue: 0,
+      }
+      existing.quantity += item.quantity || 0
+      existing.revenue += item.total || 0
+      productAggMap.set(key, existing)
+    }
+
+    return Array.from(productAggMap.values())
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, limit)
+  }
+
   /**
    * Get core real-time dashboard KPIs for a business (P2 completeness: query full dataset)
    */
