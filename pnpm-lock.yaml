@@ -100,10 +100,10 @@ importers:
         specifier: ^14.5.0
         version: 14.6.15(@testing-library/dom@10.4.2)
       '@types/node':
-        specifier: ^22.13.0
+        specifier: 22.20.8
         version: 22.20.8
       '@types/react':
-        specifier: ^18.3.0
+        specifier: 18.3.33
         version: 18.3.33
       '@types/react-dom':
         specifier: ^18.3.0
