@@ -3,6 +3,7 @@ import { Query } from 'appwrite'
 import { authService } from './auth.service'
 import { authorizeBusinessAccess } from '@/lib/authorization'
 import { clearClientAppData } from '@/lib/client-cache-cleanup'
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout'
 
 /**
  * Account & Business Deletion Service
@@ -196,13 +197,16 @@ export class AccountDeletionService {
     const isVitest = typeof process !== 'undefined' && (process.env.VITEST || process.env.NODE_ENV === 'test')
     if (typeof window !== 'undefined' && window.location && window.location.origin && !isVitest) {
       try {
-        const response = await fetch('/api/account/delete', {
+        const response = await fetchWithTimeout('/api/account/delete', {
+          // Full account purge can legitimately take a while server-side
+          timeoutMs: 120_000,
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
             password: passwordConfirm,
+            userEmail,
           }),
         })
 

@@ -336,9 +336,26 @@ export class InvoiceService extends BaseService {
     const succeeded: string[] = []
     const failed: Array<{ id: string; error: string }> = []
 
+    // Prefetch all invoices in parallel (read-only), then validate/issue
+    // sequentially — issueInvoice mutates shared financial sequence counters,
+    // so the write phase must stay serialized.
+    const prefetched = new Map<string, Invoice>()
+    const reads = await Promise.allSettled(
+      invoiceIds.map((id) => this.getById<Invoice>(id, businessId))
+    )
+    reads.forEach((result, index) => {
+      const id = invoiceIds[index]
+      if (result.status === 'fulfilled') {
+        prefetched.set(id, result.value)
+      } else {
+        failed.push({ id, error: result.reason?.message || 'Unknown error' })
+      }
+    })
+
     for (const id of invoiceIds) {
+      let invoice = prefetched.get(id)
+      if (!invoice) continue // already recorded as a failed read
       try {
-        let invoice = await this.getById<Invoice>(id, businessId)
         if (invoice.status === 'DRAFT') {
           invoice = await this.validateInvoice(id, businessId, userId)
         }

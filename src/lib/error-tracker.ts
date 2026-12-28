@@ -7,6 +7,15 @@
  */
 
 import { logger, type LogContext } from './logger'
+import { CircuitBreaker } from './circuit-breaker'
+
+// Fail fast when the alert relay is down: after 3 consecutive failures the
+// breaker opens for 30s so error paths never queue up behind a dead webhook.
+const alertWebhookBreaker = new CircuitBreaker({
+  name: 'error-alert-webhook',
+  failureThreshold: 3,
+  resetTimeoutMs: 30_000,
+})
 
 export interface TrackedErrorReport {
   correlationId: string
@@ -47,12 +56,14 @@ export async function captureException(
       try {
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(), 2000)
-        await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(report),
-          signal: controller.signal,
-        }).finally(() => clearTimeout(timer))
+        await alertWebhookBreaker.execute(() =>
+          fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(report),
+            signal: controller.signal,
+          }).finally(() => clearTimeout(timer))
+        )
       } catch {
         // Error forwarding must never crash the request handler
       }

@@ -1,5 +1,6 @@
 import { databases, DATABASE_ID } from '@/config/appwrite'
 import { validateAppwriteConfig } from '@/lib/appwrite'
+import { cache, isServerCacheEnabled } from '@/lib/cache'
 import { ID, Query, Models, Permission, Role } from 'appwrite'
 import { sanitizeAppwriteDocId } from '@/lib/utils'
 
@@ -220,6 +221,8 @@ export abstract class BaseService {
           documentData,
           docPermissions
         )
+        // New document may appear in cached lists (get key can't exist yet)
+        await this.invalidateReadCache(businessId)
         return this.mapDocument<T>(createdDoc)
       } catch (err: any) {
         if (err?.message && err.message.includes('Unknown attribute')) {
@@ -291,68 +294,123 @@ export abstract class BaseService {
     throw new Error(`Failed to create document in ${this.collectionId}: max retries exceeded`)
   }
 
+  // ── Read-through cache (Redis when configured, bounded LRU otherwise) ──
+
+  private readCacheKey(id: string, businessId: string): string {
+    return `svc:get:${this.collectionId}:${businessId}:${id}`
+  }
+
+  private listCacheKey(businessId: string, queries: any[]): string {
+    const queryKey = queries
+      .map((q) => (typeof q === 'string' ? q : JSON.stringify(q)))
+      .join('|')
+    return `svc:list:${this.collectionId}:${businessId}:${queryKey}`
+  }
+
+  /**
+   * Invalidate the cached read for one document plus this tenant's cached lists
+   * in this collection after a successful mutation. Best-effort: TTL is the
+   * backstop for write paths that bypass BaseService.
+   */
+  private async invalidateReadCache(businessId: string, id?: string): Promise<void> {
+    if (!isServerCacheEnabled()) return
+    try {
+      if (id) {
+        await cache.delete(this.readCacheKey(id, businessId))
+      }
+      await cache.invalidatePrefix(`svc:list:${this.collectionId}:${businessId}:`)
+    } catch {
+      // Invalidation is best-effort; stale entries expire via TTL
+    }
+  }
+
   /**
    * Get a document by ID with tenant isolation verification
    */
   async getById<T>(id: string, businessId: string): Promise<T> {
     validateAppwriteConfig()
-    const document = await databases.getDocument(
-      DATABASE_ID,
-      this.collectionId,
-      id
-    )
+    const fetchDocument = async (): Promise<T> => {
+      const document = await databases.getDocument(
+        DATABASE_ID,
+        this.collectionId,
+        id
+      )
 
-    // Verify tenant isolation for business-scoped collections
-    if (!this.isSystemContext(businessId) && document.businessId !== businessId) {
-      throw new Error(`Tenant Isolation Violation: Access denied to document ${id} for business ${businessId}`)
+      // Verify tenant isolation for business-scoped collections
+      if (!this.isSystemContext(businessId) && document.businessId !== businessId) {
+        throw new Error(`Tenant Isolation Violation: Access denied to document ${id} for business ${businessId}`)
+      }
+
+      return this.mapDocument<T>(document)
     }
 
-    return this.mapDocument<T>(document)
+    // Key includes businessId so tenants can never read each other's cache entries;
+    // isolation violations throw inside the factory and are therefore never cached.
+    return isServerCacheEnabled()
+      ? cache.getOrSet(this.readCacheKey(id, businessId), fetchDocument)
+      : fetchDocument()
   }
 
   /**
    * List all documents for a business with tenant isolation query injection
    */
   async list<T>(businessId: string, queries: any[] = []): Promise<T[]> {
-    try {
-      validateAppwriteConfig()
-      if (this.isSystemContext(businessId)) {
+    // Appwrite's default page size is 25: without an explicit limit, list()
+    // silently truncated results. Default to 500 (listAll's page size) instead.
+    const hasLimit = queries.some(
+      (q) =>
+        (typeof q === 'string' && q.includes('"method":"limit"')) ||
+        (typeof q === 'object' && q !== null && (q as any).method === 'limit')
+    )
+    const effectiveQueries = hasLimit ? queries : [...queries, Query.limit(500)]
+
+    const fetchList = async (): Promise<T[]> => {
+      try {
+        validateAppwriteConfig()
+        if (this.isSystemContext(businessId)) {
+          const result = await databases.listDocuments(
+            DATABASE_ID,
+            this.collectionId,
+            effectiveQueries
+          )
+          return this.mapDocuments<T>(result.documents)
+        }
+
+        const tenantQueries = [Query.equal('businessId', businessId), ...effectiveQueries]
         const result = await databases.listDocuments(
           DATABASE_ID,
           this.collectionId,
-          queries
+          tenantQueries
         )
         return this.mapDocuments<T>(result.documents)
-      }
+      } catch (err: any) {
+        if (
+          err?.code === 401 ||
+          err?.code === 403 ||
+          (err?.message && (err.message.includes('unauthorized') || err.message.includes('Missing scopes')))
+        ) {
+          const { ForbiddenError } = await import('@/lib/security');
+          throw new ForbiddenError(`Access collection '${this.collectionId}'`, 'unauthenticated');
+        }
 
-      const tenantQueries = [Query.equal('businessId', businessId), ...queries]
-      const result = await databases.listDocuments(
-        DATABASE_ID,
-        this.collectionId,
-        tenantQueries
-      )
-      return this.mapDocuments<T>(result.documents)
-    } catch (err: any) {
-      if (
-        err?.code === 401 ||
-        err?.code === 403 ||
-        (err?.message && (err.message.includes('unauthorized') || err.message.includes('Missing scopes')))
-      ) {
-        const { ForbiddenError } = await import('@/lib/security');
-        throw new ForbiddenError(`Access collection '${this.collectionId}'`, 'unauthenticated');
+        if (
+          err?.code === 404 ||
+          (err?.message &&
+            (err.message.includes('could not be found') ||
+              err.message.includes('Collection with the requested ID') ||
+              err.message.includes('collection_not_found')))
+        ) {
+          throw new Error(`Infrastructure Error: Collection '${this.collectionId}' is missing or uninitialized in database '${DATABASE_ID}'. Database schema update required.`)
+        }
+        throw err
       }
-
-      if (
-        err?.code === 404 ||
-        (err?.message &&
-          (err.message.includes('could not be found') ||
-            err.message.includes('Collection with the requested ID') ||
-            err.message.includes('collection_not_found')))
-      ) {
-        throw new Error(`Infrastructure Error: Collection '${this.collectionId}' is missing or uninitialized in database '${DATABASE_ID}'. Database schema update required.`)
-      }
-      throw err
     }
+
+    // Key includes tenant + full query shape, so entries can never cross tenants;
+    // errors propagate from the factory and are never cached.
+    return isServerCacheEnabled()
+      ? cache.getOrSet(this.listCacheKey(businessId, effectiveQueries), fetchList)
+      : fetchList()
   }
 
   /**
@@ -477,6 +535,7 @@ export abstract class BaseService {
           id,
           updatePayload
         )
+        await this.invalidateReadCache(businessId, id)
         return this.mapDocument<T>(updatedDoc)
       } catch (err: any) {
         if (err?.message && err.message.includes('Unknown attribute')) {
@@ -551,6 +610,7 @@ export abstract class BaseService {
       id
     )
 
+    await this.invalidateReadCache(businessId, id)
     return true
   }
 }

@@ -108,12 +108,12 @@ export class AuthService {
     try {
       const user = await account.get()
       if (user && typeof document !== 'undefined') {
-        document.cookie = 'appwrite_session=true; path=/; max-age=31536000; SameSite=Lax'
+        document.cookie = 'appwrite_session=true; path=/; max-age=31536000; SameSite=Lax; Secure'
       }
       return user
     } catch (error) {
       if (typeof document !== 'undefined') {
-        document.cookie = 'appwrite_session=; path=/; max-age=0; SameSite=Lax'
+        document.cookie = 'appwrite_session=; path=/; max-age=0; SameSite=Lax; Secure'
       }
       return null
     }

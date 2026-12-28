@@ -5,6 +5,8 @@
  * and zero sensitive data exposure (tokens, passwords, database credentials).
  */
 
+import { currentRequestId } from './request-context'
+
 export type LogSeverity = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR' | 'CRITICAL'
 
 export interface LogContext {
@@ -83,7 +85,7 @@ export const logger = {
    * in the context is recursively redacted before logging.
    */
   error(message: string, error?: any, context: LogContext = {}): string {
-    const correlationId = context.correlationId || generateCorrelationId()
+    const correlationId = context.correlationId || currentRequestId() || generateCorrelationId()
     const timestamp = new Date().toISOString()
     const path = context.path || (typeof window !== 'undefined' ? window.location.pathname : 'server')
     const category = context.category || 'RUNTIME'
@@ -151,7 +153,7 @@ export const logger = {
    * Designed for integration with external log services in production.
    */
   event(message: string, context: Omit<LogContext, 'category' | 'severity'> & { severity: LogSeverity }): string {
-    const correlationId = context.correlationId || generateCorrelationId()
+    const correlationId = context.correlationId || currentRequestId() || generateCorrelationId()
     const timestamp = new Date().toISOString()
     const severity = context.severity
 

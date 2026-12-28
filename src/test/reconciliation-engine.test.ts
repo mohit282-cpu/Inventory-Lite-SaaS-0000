@@ -30,6 +30,7 @@ describe('Deterministic Financial Reconciliation Engine Tests', () => {
     vi.clearAllMocks()
 
     vi.mocked(saleItemService.listSaleItems).mockResolvedValue([])
+  vi.mocked(saleItemService.listSaleItemsForSales).mockResolvedValue([])
 
     vi.mocked(businessService.getBusiness).mockResolvedValue({
       $id: mockBusinessId,

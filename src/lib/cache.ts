@@ -21,6 +21,24 @@ export interface CacheStats {
 const DEFAULT_TTL_SECONDS = 60
 const DEFAULT_MAX_MEMORY_ENTRIES = 1000
 
+/**
+ * Server-side read cache gate.
+ * - Disabled under NODE_ENV=test so unit tests stay deterministic.
+ * - Opt out at runtime with CACHE_DISABLED=true (documented in .env.example).
+ */
+export function isServerCacheEnabled(): boolean {
+  if (process.env.CACHE_DISABLED === 'true') return false
+  if (process.env.NODE_ENV === 'test') return false
+  return true
+}
+
+/** Default read-cache TTL in seconds (env CACHE_TTL_SECONDS, clamped 1s–1h). */
+export function getDefaultTtlSeconds(): number {
+  const raw = Number(process.env.CACHE_TTL_SECONDS)
+  if (Number.isFinite(raw) && raw > 0) return Math.min(Math.floor(raw), 3600)
+  return DEFAULT_TTL_SECONDS
+}
+
 class MemoryLRUCache {
   private store = new Map<string, CacheEntry<unknown>>()
   private maxEntries: number
@@ -124,6 +142,19 @@ async function redisRestCommand<T = unknown>(
   }
 }
 
+/**
+ * Deep-copy cache values so shared references (memory backend) can't be
+ * mutated by callers; falls back to the original value if not cloneable.
+ */
+function safeClone<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value
+  try {
+    return structuredClone(value)
+  } catch {
+    return value
+  }
+}
+
 export class CacheClient {
   private memory = new MemoryLRUCache()
   private hits = 0
@@ -203,18 +234,20 @@ export class CacheClient {
 
   /**
    * Read-through cache helper: returns cached value or computes, stores, and returns it.
+   * Values are defensively cloned so callers can never mutate the stored copy.
+   * Callers in tests should gate on `isServerCacheEnabled()` if determinism matters.
    */
   async getOrSet<T>(
     key: string,
     factory: () => Promise<T>,
-    ttlSeconds = DEFAULT_TTL_SECONDS
+    ttlSeconds: number = getDefaultTtlSeconds()
   ): Promise<T> {
     const cached = await this.get<T>(key)
     if (cached !== null) {
-      return cached
+      return safeClone(cached)
     }
     const fresh = await factory()
-    await this.set(key, fresh, ttlSeconds)
+    await this.set(key, safeClone(fresh), ttlSeconds)
     return fresh
   }
 

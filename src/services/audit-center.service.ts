@@ -350,17 +350,12 @@ export class AuditCenterService {
     }
 
     // Fetch all sale items in batch for COGS computation
+    // (chunked IN-queries via listSaleItemsForSales — one query per 50 sales,
+    // instead of one query per sale)
     const nonCancelledSales = filteredSales.filter((s) => s.status !== 'cancelled')
-    const allSaleItems: any[] = []
-    await Promise.all(
-      nonCancelledSales.map(async (s) => {
-        try {
-          const items = await saleItemService.listSaleItems(s.$id, businessId)
-          for (const item of items) {
-            allSaleItems.push({ ...item, _saleId: s.$id })
-          }
-        } catch {}
-      })
+    const allSaleItems: any[] = await saleItemService.listSaleItemsForSales(
+      nonCancelledSales.map((s) => s.$id),
+      businessId
     )
     const saleItemsBySale = new Map<string, any[]>()
     for (const item of allSaleItems) {

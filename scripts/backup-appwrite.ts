@@ -11,6 +11,7 @@
 import fs from 'fs'
 import path from 'path'
 import zlib from 'zlib'
+import { fetchWithTimeout } from '../src/lib/fetch-with-timeout'
 
 const ENDPOINT = (process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1').replace(/\/+$/, '')
 const PROJECT_ID = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || ''
@@ -55,7 +56,10 @@ async function fetchCollection(collectionId: string): Promise<unknown[]> {
     query.append('queries[]', JSON.stringify({ method: 'offset', values: [offset] }))
 
     const url = `${ENDPOINT}/databases/${DATABASE_ID}/collections/${collectionId}/documents?${query.toString()}`
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
+      // Large collection exports can be slow; bound them so a hung Appwrite
+      // instance can't stall the nightly backup forever.
+      timeoutMs: 60_000,
       headers: {
         'X-Appwrite-Project': PROJECT_ID,
         'X-Appwrite-Key': API_KEY,

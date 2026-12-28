@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { rateLimiter, getTrustedClientIp } from '@/lib/rate-limiter'
+import { instrumentRoute } from '@/lib/route-instrumentation'
+import { withIdempotencyKey } from '@/lib/idempotency-key'
 import { logger } from '@/lib/logger'
 import { databases, DATABASE_ID, COLLECTIONS } from '@/config/appwrite'
 import { ID } from 'appwrite'
@@ -21,6 +23,12 @@ function sanitizeInput(str: string): string {
 }
 
 export async function POST(request: Request) {
+  return instrumentRoute('POST /api/contact', request, () =>
+    withIdempotencyKey('contact', request.headers.get('idempotency-key'), () => contactHandler(request))
+  )
+}
+
+async function contactHandler(request: Request) {
   try {
     // 1. Content-Type validation
     const contentType = request.headers.get('content-type') || ''

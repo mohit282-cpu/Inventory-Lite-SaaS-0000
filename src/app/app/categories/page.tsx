@@ -15,6 +15,7 @@ import { useToast } from '@/components/ui/use-toast'
 import { Plus, Edit, Trash2, AlertTriangle, RefreshCw, X, Package } from 'lucide-react'
 import { Category, Product } from '@/types'
 import { formatBSDate } from '@/lib/date/bs-date'
+import { runOptimistic, makeTempId } from '@/lib/optimistic'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
   Dialog,
@@ -121,13 +122,47 @@ export default function CategoriesPage() {
       }
 
       if (selectedCategory) {
-        await categoryService.updateCategory(selectedCategory.$id, normalizedData, activeBusiness.$id)
+        // Optimistic rename: the list updates instantly, rolls back on failure
+        await runOptimistic({
+          apply: () => {
+            const snapshot = categories
+            setCategories(
+              categories.map((c) =>
+                c.$id === selectedCategory.$id
+                  ? { ...c, name: normalizedData.name, description: normalizedData.description }
+                  : c
+              )
+            )
+            return () => setCategories(snapshot)
+          },
+          mutate: () =>
+            categoryService.updateCategory(selectedCategory.$id, normalizedData, activeBusiness.$id),
+        })
         toast({
           title: 'Category Updated',
           description: `Category "${normalizedData.name}" has been updated successfully.`,
         })
       } else {
-        await categoryService.createCategory(normalizedData, activeBusiness.$id, user.$id)
+        // Optimistic insert: the new row appears immediately under a temp ID
+        // and is replaced by the authoritative record on the refetch below.
+        const tempId = makeTempId('cat')
+        await runOptimistic({
+          apply: () => {
+            const snapshot = categories
+            const tempCategory = {
+              $id: tempId,
+              businessId: activeBusiness.$id,
+              name: normalizedData.name,
+              description: normalizedData.description,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            } as Category
+            setCategories([...categories, tempCategory])
+            return () => setCategories(snapshot)
+          },
+          mutate: () =>
+            categoryService.createCategory(normalizedData, activeBusiness.$id, user.$id),
+        })
         toast({
           title: 'Category Created',
           description: `Category "${normalizedData.name}" has been created.`,
@@ -161,7 +196,15 @@ export default function CategoriesPage() {
     setIsSubmitting(true)
 
     try {
-      await categoryService.deleteCategory(categoryToDelete.$id, activeBusiness.$id)
+      // Optimistic removal: the row disappears instantly, rolls back on failure
+      await runOptimistic({
+        apply: () => {
+          const snapshot = categories
+          setCategories(categories.filter((c) => c.$id !== categoryToDelete.$id))
+          return () => setCategories(snapshot)
+        },
+        mutate: () => categoryService.deleteCategory(categoryToDelete.$id, activeBusiness.$id),
+      })
       toast({
         title: 'Category Deleted',
         description: `Category "${categoryToDelete.name}" was successfully removed.`,

@@ -1,12 +1,13 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import Link from 'next/link'
 import { AppLogo } from '@/components/ui/app-logo'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/use-toast'
 import { ArrowLeft, Mail, Phone, MapPin, Clock, MessageSquare, Loader2, CheckCircle2, AlertCircle, Play } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon'
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout'
 
 const WHATSAPP_URL = "https://wa.me/9779805330808?text=Hello%2C%20I%27m%20interested%20in%20Inventory%20Lite%20for%20my%20business.%20I%20would%20like%20to%20know%20more%20about%20the%20software%20and%20how%20I%20can%20get%20an%20account."
 
@@ -17,6 +18,9 @@ export default function ContactPage() {
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
+  // One key per submission attempt: reused across retries/double-clicks so
+  // the server can deduplicate, rotated after each successful submit.
+  const idempotencyKeyRef = useRef<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -42,9 +46,18 @@ export default function ContactPage() {
 
     try {
       setIsSubmitting(true)
-      const res = await fetch('/api/contact', {
+      if (!idempotencyKeyRef.current) {
+        idempotencyKeyRef.current =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `idem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`
+      }
+      const res = await fetchWithTimeout('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKeyRef.current,
+        },
         body: JSON.stringify({
           name: name.trim(),
           businessName: businessName.trim(),
@@ -60,6 +73,8 @@ export default function ContactPage() {
         throw new Error(data.error || 'Failed to submit inquiry.')
       }
 
+      // Attempt completed — the next submission is a new operation
+      idempotencyKeyRef.current = null
       setIsSuccess(true)
       toast({
         title: 'Support Request Sent!',

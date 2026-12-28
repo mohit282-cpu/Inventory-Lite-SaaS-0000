@@ -35,6 +35,11 @@ jobs:
           BACKUP_RETENTION_DAYS: '30'
         run: npx tsx scripts/backup-appwrite.ts
 
+      - name: Verify backup snapshot integrity
+        env:
+          BACKUP_DIR: backups
+        run: npx tsx scripts/verify-backup.ts backups
+
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:

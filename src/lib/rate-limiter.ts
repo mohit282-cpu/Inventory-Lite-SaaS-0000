@@ -46,10 +46,17 @@ export class RateLimiter {
       const windowStart = new Date(Date.now() - windowMs).toISOString()
 
       // Attempt querying rate limits collection in Appwrite
+      // limit(maxRequests): we only need to know whether the count already
+      // reached the cap — bounds the fetch under request floods (semantically
+      // identical to counting all window docs).
       const existing = await databases.listDocuments(
         DATABASE_ID,
         'rate_limits',
-        [Query.equal('clientKey', key), Query.greaterThanEqual('createdAt', windowStart)]
+        [
+          Query.equal('clientKey', key),
+          Query.greaterThanEqual('createdAt', windowStart),
+          Query.limit(maxRequests),
+        ]
       )
 
       if (existing.documents.length >= maxRequests) {

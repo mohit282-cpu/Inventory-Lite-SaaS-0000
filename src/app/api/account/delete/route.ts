@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { DATABASE_ID, COLLECTIONS, BUCKETS, databases, account, storage } from '@/config/appwrite'
-import { Query } from 'appwrite'
+import { Query, Client, Account } from 'appwrite'
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout'
+import { rateLimiter, getTrustedClientIp } from '@/lib/rate-limiter'
+import { instrumentRoute } from '@/lib/route-instrumentation'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,11 +42,18 @@ async function purgeCollectionDocs(
         break
       }
 
-      for (const doc of result.documents) {
-        try {
-          await db.deleteDocument(DATABASE_ID, collectionId, doc.$id)
-          totalDeleted++
-        } catch {
+      // Document deletes are independent — run them in small parallel batches
+      const docIds = result.documents.map((doc: { $id: string }) => doc.$id)
+      for (let i = 0; i < docIds.length; i += 10) {
+        const outcomes = await Promise.allSettled(
+          docIds.slice(i, i + 10).map((docId: string) =>
+            db.deleteDocument(DATABASE_ID, collectionId, docId)
+          )
+        )
+        for (const outcome of outcomes) {
+          if (outcome.status === 'fulfilled') {
+            totalDeleted++
+          }
           // Idempotent: doc might already be deleted
         }
       }
@@ -71,19 +81,24 @@ async function purgeStorageFiles(
   try {
     const fileList = await storageInstance.listFiles(bucketId, [Query.limit(100)])
     if (fileList && fileList.files) {
-      for (const file of fileList.files) {
-        // Match file name or file metadata or delete all in business bucket
-        if (
+      const targets = fileList.files.filter(
+        (file: any) =>
           file.name.includes(businessId) ||
           file.$id.includes(businessId) ||
           bucketId === BUCKETS.LOGOS
-        ) {
-          try {
-            await storageInstance.deleteFile(bucketId, file.$id)
+      )
+      // File deletions are independent — run them in small parallel batches
+      for (let i = 0; i < targets.length; i += 10) {
+        const outcomes = await Promise.allSettled(
+          targets.slice(i, i + 10).map((file: any) =>
+            storageInstance.deleteFile(bucketId, file.$id)
+          )
+        )
+        for (const outcome of outcomes) {
+          if (outcome.status === 'fulfilled') {
             deletedCount++
-          } catch {
-            // Ignore if already deleted
           }
+          // Ignore if already deleted
         }
       }
     }
@@ -100,12 +115,28 @@ async function purgeStorageFiles(
  * Includes optional data export before irreversible deletion.
  */
 export async function POST(request: NextRequest) {
+  return instrumentRoute('POST /api/account/delete', request, () => accountDeleteHandler(request))
+}
+
+async function accountDeleteHandler(request: NextRequest) {
   const operationId = `del_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
   const startTime = new Date().toISOString()
 
+  // Brute-force protection: this endpoint accepts passwords (5 attempts/min/IP,
+  // backed by Appwrite's own per-account login throttling as a second layer).
+  const clientIp = getTrustedClientIp(request)
+  try {
+    await rateLimiter.checkLimitAsync(`account_delete_${clientIp}`, 5, 60_000)
+  } catch (rateErr: any) {
+    return NextResponse.json(
+      { error: rateErr.message || 'Too many deletion attempts. Please wait before retrying.' },
+      { status: 429 }
+    )
+  }
+
   try {
     const body = await request.json().catch(() => ({}))
-    const { password, exportData } = body
+    const { password, exportData, userEmail: inputEmail } = body
 
     if (!password || typeof password !== 'string' || !password.trim()) {
       return NextResponse.json(
@@ -114,14 +145,31 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 1. Get authenticated user identity from session
+    if (!inputEmail || typeof inputEmail !== 'string' || !inputEmail.includes('@')) {
+      return NextResponse.json(
+        { error: 'userEmail is required for credential verification' },
+        { status: 400 }
+      )
+    }
+
+    // 1. Verify the email+password pair on a FRESH client (never the shared
+    //    module-level client, which must stay session-less across requests),
+    //    then resolve identity from that verified session. Appwrite validates
+    //    the pair, so a spoofed email paired with another account's password
+    //    fails here and can never target someone else's account.
     let currentUser: any = null
     try {
-      currentUser = await account.get()
-    } catch {
+      const verifyClient = new Client()
+        .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1')
+        .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || '')
+      const verifyAccount = new Account(verifyClient)
+      await verifyAccount.createEmailPasswordSession(inputEmail, password)
+      currentUser = await verifyAccount.get()
+    } catch (authErr: any) {
+      console.warn(`[Account Deletion] [${operationId}] Credential verification failed:`, authErr?.message)
       return NextResponse.json(
-        { error: 'Unauthorized: Active user session is required' },
-        { status: 401 }
+        { error: 'Password re-authentication failed. Please check your password and try again.' },
+        { status: 400 }
       )
     }
 
@@ -133,20 +181,8 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = currentUser.$id
-    const userEmail = currentUser.email
 
-    // 2. Re-authenticate password against Appwrite Auth
-    try {
-      await account.createEmailPasswordSession(userEmail, password)
-    } catch (authErr: any) {
-      console.warn(`[Account Deletion] Password verification failed for user ${userId}:`, authErr?.message)
-      return NextResponse.json(
-        { error: 'Password re-authentication failed. Please check your password and try again.' },
-        { status: 400 }
-      )
-    }
-
-    // 3. Discover all businesses owned by this user
+    // 2. Discover all businesses owned by this user
     const ownedBusinessIds: string[] = []
 
     try {
@@ -178,7 +214,7 @@ export async function POST(request: NextRequest) {
       // Ignore list error
     }
 
-    // 4. OPTIONAL: Export user data before irreversible deletion
+    // 3. OPTIONAL: Export user data before irreversible deletion
     let exportedData: any = null
     if (exportData === true) {
       try {
@@ -228,7 +264,7 @@ export async function POST(request: NextRequest) {
     let totalFilesDeleted = 0
     let membershipsRemoved = 0
 
-    // 5. DEPENDENCY GRAPH DELETION (Children before Parents)
+    // 4. DEPENDENCY GRAPH DELETION (Children before Parents)
     // Order matters to prevent orphan records or foreign key constraint issues
     const childCollectionsToPurge = [
       // Level 1: Line Items / Sub-records / Logs
@@ -294,7 +330,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 6. REMOVE MEMBERSHIPS FOR NON-OWNED BUSINESSES
+    // 5. REMOVE MEMBERSHIPS FOR NON-OWNED BUSINESSES
     // If the user was a member of a business owned by someone else, remove member relationship without deleting that business
     try {
       const remainingMemberships = await databases.listDocuments(DATABASE_ID, COLLECTIONS.BUSINESS_MEMBERS, [
@@ -313,7 +349,7 @@ export async function POST(request: NextRequest) {
       // Ignore
     }
 
-    // 7. PURGE USER-SPECIFIC PREFERENCES & PROFILES
+    // 6. PURGE USER-SPECIFIC PREFERENCES & PROFILES
     try {
       await databases.deleteDocument(DATABASE_ID, COLLECTIONS.USER_PREFERENCES, userId)
       totalPurgedDocs++
@@ -328,7 +364,7 @@ export async function POST(request: NextRequest) {
       // Idempotent
     }
 
-    // 8. PERMANENT APPWRITE AUTH USER DELETION & SESSION INVALIDATION
+    // 7. PERMANENT APPWRITE AUTH USER DELETION & SESSION INVALIDATION
     let authDeleted = false
     const appwriteApiKey = process.env.APPWRITE_API_KEY || process.env.APPWRITE_ADMIN_KEY
     const appwriteEndpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1'
@@ -337,7 +373,8 @@ export async function POST(request: NextRequest) {
     // Method A: Server API Key if available (REST API DELETE /v1/users/{userId})
     if (appwriteApiKey && appwriteProjectId) {
       try {
-        const res = await fetch(`${appwriteEndpoint}/users/${userId}`, {
+        const res = await fetchWithTimeout(`${appwriteEndpoint}/users/${userId}`, {
+          timeoutMs: 30_000,
           method: 'DELETE',
           headers: {
             'X-Appwrite-Project': appwriteProjectId,

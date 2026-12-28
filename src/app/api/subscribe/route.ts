@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { rateLimiter, getTrustedClientIp } from '@/lib/rate-limiter'
+import { instrumentRoute } from '@/lib/route-instrumentation'
+import { withIdempotencyKey } from '@/lib/idempotency-key'
 import { logger } from '@/lib/logger'
 import { databases, DATABASE_ID, COLLECTIONS } from '@/config/appwrite'
 import { Query } from 'appwrite'
@@ -22,6 +24,12 @@ function sanitizeInput(str: string): string {
 }
 
 export async function POST(request: Request) {
+  return instrumentRoute('POST /api/subscribe', request, () =>
+    withIdempotencyKey('subscribe', request.headers.get('idempotency-key'), () => subscribeHandler(request))
+  )
+}
+
+async function subscribeHandler(request: Request) {
   try {
     // 1. Content-Type check
     const contentType = request.headers.get('content-type') || ''

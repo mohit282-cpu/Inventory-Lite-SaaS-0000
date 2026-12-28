@@ -30,6 +30,7 @@ describe('Audit & Compliance Center Tests', () => {
     vi.clearAllMocks()
 
     vi.mocked(saleItemService.listSaleItems).mockResolvedValue([])
+  vi.mocked(saleItemService.listSaleItemsForSales).mockResolvedValue([])
 
     vi.mocked(saleService.listAllSales).mockResolvedValue([
       {

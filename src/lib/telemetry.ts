@@ -6,6 +6,8 @@
  * is configured on the server.
  */
 
+import { CircuitBreaker } from './circuit-breaker'
+
 export interface TraceContext {
   traceId: string
   spanId: string
@@ -28,6 +30,15 @@ export interface SpanRecord {
 
 const TRACEPARENT_RE = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/i
 const MAX_RECENT_SPANS = 200
+
+// Fail fast when the OTLP collector is unreachable: after 5 consecutive
+// failures the breaker opens for 60s instead of paying the 1.5s timeout
+// on every span export.
+const otlpExportBreaker = new CircuitBreaker({
+  name: 'otlp-export',
+  failureThreshold: 5,
+  resetTimeoutMs: 60_000,
+})
 
 const recentSpans: SpanRecord[] = []
 
@@ -125,12 +136,14 @@ async function exportSpanOtlp(span: SpanRecord): Promise<void> {
   try {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 1500)
-    await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    }).finally(() => clearTimeout(timer))
+    await otlpExportBreaker.execute(() =>
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timer))
+    )
   } catch {
     // Telemetry export must never break application requests
   }

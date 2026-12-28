@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { accountingService } from '@/services/accounting.service'
+import { rateLimiter, getTrustedClientIp } from '@/lib/rate-limiter'
+import { instrumentRoute } from '@/lib/route-instrumentation'
 import { taxEngineService } from '@/services/tax-engine.service'
 import { fiscalYearService } from '@/services/fiscal-year.service'
 import { cbmsAdapterService } from '@/services/cbms-adapter.service'
@@ -16,6 +18,21 @@ import { isAccountingInitialized } from '@/lib/accounting-bootstrap'
  * Do NOT claim IRD certification or approval.
  */
 export async function GET(request: NextRequest) {
+  return instrumentRoute('GET /api/compliance/readiness', request, () => complianceHandler(request))
+}
+
+async function complianceHandler(request: NextRequest) {
+  // Brute-force protection for the internal bearer key (10 attempts/min/IP)
+  const clientIp = getTrustedClientIp(request)
+  try {
+    await rateLimiter.checkLimitAsync(`compliance_${clientIp}`, 10, 60_000)
+  } catch (rateErr: any) {
+    return NextResponse.json(
+      { error: rateErr.message || 'Too many requests. Please wait before retrying.' },
+      { status: 429 }
+    )
+  }
+
   try {
     const { searchParams } = new URL(request.url)
     const businessId = searchParams.get('businessId')
