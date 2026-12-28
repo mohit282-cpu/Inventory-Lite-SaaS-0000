@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useState } from 'react'
 import { logger } from '@/lib/logger'
@@ -98,7 +98,7 @@ export default function AppError({
   }
 
   return (
-    <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.04)] max-w-md mx-auto text-center space-y-4 my-8">
+    <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-lg shadow-[0_1px_2px_rgba(31,27,22,0.04)] max-w-md mx-auto text-center space-y-4 my-8">
       <div className="h-11 w-11 bg-amber-50 border border-amber-200 rounded-full flex items-center justify-center mx-auto text-amber-700">
         <AlertTriangle className="h-5 w-5" />
       </div>

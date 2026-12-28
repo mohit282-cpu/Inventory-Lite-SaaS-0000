@@ -87,7 +87,7 @@ describe('WhatsApp Icon & Design System Regression Tests', () => {
 
     it('defines dark mode CSS variables', () => {
       expect(css).toContain('.dark')
-      expect(css).toContain('--background: 222.2 84% 4.9%')
+      expect(css).toContain('--background: 26 16% 9%')
     })
 
     it('applies background and foreground to body', () => {
@@ -99,18 +99,13 @@ describe('WhatsApp Icon & Design System Regression Tests', () => {
       expect(css).toContain('border-color: hsl(var(--border))')
     })
 
-    it('has Nepali Devanagari typography rules', () => {
-      expect(css).toContain('html[lang="ne"] body')
-      expect(css).toContain('--font-devanagari')
-    })
-
     it('has print media styles', () => {
       expect(css).toContain('@media print')
     })
 
     it('has scrollbar utilities with direct hex values (no theme() calls)', () => {
       expect(css).toContain('.scrollbar-thin')
-      expect(css).toContain('#334155')
+      expect(css).toContain('#57504a')
       expect(css).not.toContain("theme('colors.")
       expect(css).not.toContain('theme("colors.')
     })

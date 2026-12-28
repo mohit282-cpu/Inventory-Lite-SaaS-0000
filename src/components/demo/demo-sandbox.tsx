@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { AppLogo } from '@/components/ui/app-logo'
 import { Button } from '@/components/ui/button'
-import { LanguageSwitcher } from '@/components/ui/language-switcher'
 import {
   ShoppingCart,
   Boxes,
@@ -195,7 +194,7 @@ export function DemoSandbox() {
 
           {/* Right Controls */}
           <div className="flex items-center gap-3">
-            <LanguageSwitcher align="right" />
+            {/* Language switcher removed */}
             <Button
               variant="outline"
               size="sm"
@@ -233,11 +232,10 @@ export function DemoSandbox() {
           <button
             type="button"
             onClick={() => setActiveTab('pos')}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${
-              activeTab === 'pos'
-                ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
-                : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
-            }`}
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === 'pos'
+              ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
+              : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
+              }`}
           >
             <ShoppingCart className="h-4 w-4" /> POS Counter (F2/F4)
           </button>
@@ -245,11 +243,10 @@ export function DemoSandbox() {
           <button
             type="button"
             onClick={() => setActiveTab('inventory')}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${
-              activeTab === 'inventory'
-                ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
-                : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
-            }`}
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === 'inventory'
+              ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
+              : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
+              }`}
           >
             <Boxes className="h-4 w-4" /> Stock & Inventory ({products.length})
           </button>
@@ -257,11 +254,10 @@ export function DemoSandbox() {
           <button
             type="button"
             onClick={() => setActiveTab('khata')}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${
-              activeTab === 'khata'
-                ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
-                : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
-            }`}
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === 'khata'
+              ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
+              : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
+              }`}
           >
             <Users className="h-4 w-4" /> Udhaar Khata ({customers.length})
           </button>
@@ -269,11 +265,10 @@ export function DemoSandbox() {
           <button
             type="button"
             onClick={() => setActiveTab('settings')}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${
-              activeTab === 'settings'
-                ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
-                : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
-            }`}
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === 'settings'
+              ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-300'
+              : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
+              }`}
           >
             <Settings className="h-4 w-4" /> Receipt & Shop Profile
           </button>

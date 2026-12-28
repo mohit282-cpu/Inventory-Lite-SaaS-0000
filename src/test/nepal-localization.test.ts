@@ -10,7 +10,6 @@ import {
   getSellerTaxLabel,
   getBillSummaryDetails,
 } from '@/lib/localization'
-import { getTranslation } from '@/config/i18n'
 
 describe('Nepal Localization System', () => {
   describe('Nepalese Numbering System Currency Formatting (formatNPR)', () => {
@@ -82,14 +81,6 @@ describe('Nepal Localization System', () => {
 
     it('should convert numbers to Nepali numerals', () => {
       expect(toNepaliNumerals('1234567890')).toBe('१२३४५६७८९०')
-    })
-  })
-
-  describe('Centralized i18n Translation Dictionary', () => {
-    it('should resolve English and Nepali translation keys', () => {
-      expect(getTranslation('en', 'nav.dashboard')).toBe('Dashboard')
-      expect(getTranslation('ne', 'nav.dashboard')).toBe('ड्यासबोर्ड')
-      expect(getTranslation('ne', 'common.vat')).toBe('मू.अ.कर (१३%)')
     })
   })
 

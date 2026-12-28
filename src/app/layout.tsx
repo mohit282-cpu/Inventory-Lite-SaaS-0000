@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next"
-import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google"
+import { Plus_Jakarta_Sans, Calistoga, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { AppwriteInitializer } from "@/components/AppwriteInitializer"
 import { AuthProvider } from "@/context/auth-context"
-import { LanguageProvider } from "@/context/language-context"
 import { RouteGuard } from "@/components/auth/route-guard"
 import { Toaster } from "@/components/ui/toaster"
 import { SWRegister } from "@/components/pwa/sw-register"
@@ -17,12 +16,22 @@ const jakarta = Plus_Jakarta_Sans({
   fallback: ["system-ui", "sans-serif"],
 })
 
-const devanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-devanagari",
-  preload: false,
-  fallback: ["Kalimati", "Mangal", "sans-serif"],
+// Calistoga: warm, handcrafted display face for headings (single 400 weight)
+const calistoga = Calistoga({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
+  fallback: ["Georgia", "serif"],
+  display: "swap",
+})
+
+// JetBrains Mono: tabular data labels & numerals — the developer-made touch
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  fallback: ["Menlo", "Monaco", "monospace"],
+  display: "swap",
 })
 
 export const metadata: Metadata = {
@@ -51,12 +60,12 @@ export const metadata: Metadata = {
   },
   other: {
     "msapplication-TileImage": "/icons/icon-512x512.png",
-    "msapplication-TileColor": "#4f46e5",
+    "msapplication-TileColor": "#9a3412",
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#9a3412",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -68,7 +77,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="ne" className={`${jakarta.variable} ${devanagari.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${calistoga.variable} ${jetbrains.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -118,16 +127,14 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-background text-foreground">
         <ExtensionErrorSuppressor />
         <ChunkErrorRecovery />
-        <LanguageProvider>
-          <AuthProvider>
-            <AppwriteInitializer />
-            <SWRegister />
-            <RouteGuard>
-              {children}
-            </RouteGuard>
-            <Toaster />
-          </AuthProvider>
-        </LanguageProvider>
+        <AuthProvider>
+          <AppwriteInitializer />
+          <SWRegister />
+          <RouteGuard>
+            {children}
+          </RouteGuard>
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   )

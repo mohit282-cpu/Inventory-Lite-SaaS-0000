@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import Link from 'next/link'
 import {
@@ -17,7 +17,7 @@ import { CreditCard, Package, TrendingUp, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatCurrency, formatPaymentMethodLabel } from '@/lib/utils'
 
-const CHART_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6']
+const CHART_COLORS = ['#c2410c', '#059669', '#d97706', '#e11d48', '#0891b2']
 
 interface SalesTrendChartProps {
   data: SalesChartPoint[]
@@ -81,13 +81,13 @@ export function SalesTrendChart({ data, currency = 'NPR' }: SalesTrendChartProps
           <AreaChart data={data} margin={{ top: 10, right: 10, left: 15, bottom: 0 }}>
             <defs>
               <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0} />
+                <stop offset="5%" stopColor="#9a3412" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="#9a3412" stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="date" stroke="#475569" fontSize={11} tickLine={false} />
+            <XAxis dataKey="date" stroke="#5e574b" fontSize={11} tickLine={false} />
             <YAxis
-              stroke="#475569"
+              stroke="#5e574b"
               fontSize={11}
               tickLine={false}
               width={90}
@@ -100,8 +100,8 @@ export function SalesTrendChart({ data, currency = 'NPR' }: SalesTrendChartProps
             <Tooltip
               contentStyle={{
                 backgroundColor: '#ffffff',
-                borderColor: '#e2e8f0',
-                color: '#0f172a',
+                borderColor: '#e9e4da',
+                color: '#1f1b16',
                 borderRadius: '8px',
                 fontSize: '12px',
                 boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
@@ -111,7 +111,7 @@ export function SalesTrendChart({ data, currency = 'NPR' }: SalesTrendChartProps
             <Area
               type="monotone"
               dataKey="revenue"
-              stroke="#4f46e5"
+              stroke="#9a3412"
               strokeWidth={2.5}
               fillOpacity={1}
               fill="url(#salesGrad)"
@@ -198,8 +198,8 @@ export function PaymentMethodsChart({ data, currency = 'NPR' }: PaymentMethodsCh
             <Tooltip
               contentStyle={{
                 backgroundColor: '#ffffff',
-                borderColor: '#e2e8f0',
-                color: '#0f172a',
+                borderColor: '#e9e4da',
+                color: '#1f1b16',
                 borderRadius: '8px',
                 fontSize: '12px',
                 boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
@@ -289,7 +289,7 @@ export function TopProductsChart({ data, currency = 'NPR' }: TopProductsChartPro
     )
   }
 
-  // 2–5 products (Ranked progress bars with tooltips and truncating)
+  // 2â€“5 products (Ranked progress bars with tooltips and truncating)
   const maxRev = Math.max(...displayProducts.map((p) => p.revenue), 1)
 
   return (

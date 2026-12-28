@@ -1,70 +1,86 @@
 @import "tailwindcss";
 @config "../../tailwind.config.mts";
 
+/* ═══════════════════════════════════════════════════════════════
+   Warm Crafted Human design system — source of truth:
+   design-system/inventory-lite/MASTER.md
+   Palette provenance: nature-distilled style (terracotta/cream),
+   recipe-app colors (terracotta #9A3412 + warm paper + green),
+   contrast-verified (25/25 pairs >= target ratio).
+   ═══════════════════════════════════════════════════════════════ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 40 55% 96%; /* #FAF6EE warm paper */
+    --foreground: 33 17% 10%; /* #1F1B16 warm ink */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 33 17% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 33 17% 10%;
+    --primary: 15 79% 34%; /* #9A3412 terracotta */
+    --primary-foreground: 33 100% 96%; /* #FFF7ED */
+    --secondary: 42 31% 94%; /* #F4F1EA warm beige */
+    --secondary-foreground: 33 17% 10%;
+    --muted: 42 31% 94%;
+    --muted-foreground: 38 11% 33%; /* #5E574B warm stone */
+    --accent: 22 100% 93%; /* #FFE9DC soft peach */
+    --accent-foreground: 15 74% 17%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 25% 88%; /* #E9E4DA */
+    --input: 40 21% 80%; /* #D7D0C2 */
+    --ring: 15 79% 34%;
+    --radius: 0.625rem; /* softer 10px corners */
 
     /* Semantic Colors */
-    --success: 152 76% 40%;
+    --success: 161 94% 30%; /* #059669 */
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
-    --info: 213 94% 68%;
+    --warning: 32 95% 44%; /* #D97706 */
+    --warning-foreground: 33 17% 10%; /* dark ink on amber: 5.4:1 */
+    --info: 201 96% 32%; /* #0369A1 */
     --info-foreground: 0 0% 100%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 26 16% 9%; /* #1A1613 warm charcoal */
+    --foreground: 38 35% 94%; /* #F5F1EA */
+    --card: 30 13% 13%; /* #24201C */
+    --card-foreground: 38 35% 94%;
+    --popover: 30 13% 13%;
+    --popover-foreground: 38 35% 94%;
+    --primary: 17 88% 40%; /* #C2410C */
+    --primary-foreground: 33 100% 96%;
+    --secondary: 27 12% 15%; /* #2A2521 */
+    --secondary-foreground: 38 35% 94%;
+    --muted: 27 12% 15%;
+    --muted-foreground: 37 12% 63%; /* #ABA294 */
+    --accent: 23 16% 20%; /* #3A302A */
+    --accent-foreground: 21 100% 88%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 30 11% 22%; /* #3D3731 */
+    --input: 38 11% 33%; /* #5E574B */
+    --ring: 26 78% 51%; /* #E4761F */
 
     /* Semantic Colors - Dark */
-    --success: 152 69% 31%;
-    --success-foreground: 152 76% 80%;
-    --warning: 38 92% 40%;
-    --warning-foreground: 38 92% 80%;
-    --info: 213 94% 40%;
-    --info-foreground: 213 94% 80%;
+    --success: 160 85% 29%; /* #0B8A5F */
+    --success-foreground: 0 0% 100%;
+    --warning: 35 90% 40%; /* #C2740A */
+    --warning-foreground: 33 17% 10%;
+    --info: 200 98% 39%; /* #0284C7 */
+    --info-foreground: 0 0% 100%;
   }
 
   * {
     border-color: hsl(var(--border));
+  }
+
+  /* Warm terracotta accent for native checkboxes, radios, and ranges
+     (native blue clashes with the crafted warm palette) */
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"] {
+    accent-color: hsl(var(--primary));
   }
 
   html {
@@ -89,54 +105,7 @@
     max-width: 100%;
   }
 
-  /* ── Nepali (Devanagari) Typography ── */
-  html[lang="ne"] body {
-    font-family: var(--font-devanagari), var(--font-inter), "Kalimati", "Mangal", system-ui, sans-serif;
-    font-size: clamp(0.9375rem, 0.5vw + 0.875rem, 1rem);
-    line-height: 1.7;
-    letter-spacing: 0.01em;
-  }
-
-  html[lang="ne"] h1 {
-    font-size: clamp(1.75rem, 4vw + 0.5rem, 3.25rem);
-    line-height: 1.18;
-    letter-spacing: -0.005em;
-    word-break: break-word;
-    overflow-wrap: break-word;
-  }
-
-  html[lang="ne"] h2 {
-    font-size: clamp(1.375rem, 3vw + 0.5rem, 2.75rem);
-    line-height: 1.2;
-    letter-spacing: 0;
-    word-break: break-word;
-    overflow-wrap: break-word;
-  }
-
-  html[lang="ne"] h3 {
-    font-size: clamp(0.9375rem, 1.5vw + 0.25rem, 1.25rem);
-    line-height: 1.3;
-    word-break: break-word;
-    overflow-wrap: break-word;
-  }
-
-  html[lang="ne"] h4 {
-    line-height: 1.35;
-  }
-
-  html[lang="ne"] p,
-  html[lang="ne"] li {
-    line-height: 1.7;
-    word-break: break-word;
-    overflow-wrap: break-word;
-  }
-
-  html[lang="ne"] h2,
-  html[lang="ne"] h3 {
-    text-wrap: balance;
-  }
-
-  /* ── English Typography ── */
+  /* ── Typography ── */
   html[lang="en"] body {
     font-family: var(--font-inter), system-ui, sans-serif;
     line-height: 1.5;
@@ -153,17 +122,26 @@
     text-wrap: pretty;
   }
 
-  /* Selection color */
+  /* Selection color — warm terracotta tint */
   ::selection {
-    background-color: rgb(79 70 229 / 0.3);
-    color: white;
+    background-color: rgb(154 52 18 / 0.25);
+    color: inherit;
   }
 
-  /* Better focus rings */
+  /* Better focus rings — warm terracotta, visible on both modes */
   :focus-visible {
     outline: 2px solid transparent;
     outline-offset: 1px;
-    box-shadow: 0 0 0 2px rgb(79 70 229 / 0.35);
+    box-shadow: 0 0 0 2px rgb(154 52 18 / 0.45);
+  }
+  .dark :focus-visible {
+    box-shadow: 0 0 0 2px rgb(228 118 31 / 0.55);
+  }
+
+  /* Display font: Calistoga brings handcrafted warmth to headings. */
+  h1,
+  h2 {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
   }
 
   /* Tabular numerals for aligned financial & stock columns */
@@ -221,7 +199,7 @@
     overflow: visible !important;
     position: static !important;
     box-shadow: none !important;
-    border-color: #cbd5e1 !important;
+    border-color: #d7d0c2 !important;
   }
 
   main {
@@ -252,32 +230,32 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #334155 transparent;
+    scrollbar-color: #57504a transparent;
   }
   .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #334155; border-radius: 3px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #475569; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #57504a; border-radius: 3px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #7a7164; }
 
   /* Custom visible horizontal scrollbar for tabs and registers */
   .scrollbar-horizontal-visible {
     scrollbar-width: thin;
-    scrollbar-color: #a5b4fc #f1f5f9;
+    scrollbar-color: #fdb494 #f4f1ea;
   }
   .scrollbar-horizontal-visible::-webkit-scrollbar {
     height: 6px;
     display: block;
   }
   .scrollbar-horizontal-visible::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #f4f1ea;
     border-radius: 4px;
   }
   .scrollbar-horizontal-visible::-webkit-scrollbar-thumb {
-    background-color: #818cf8;
+    background-color: #c2410c;
     border-radius: 4px;
   }
   .scrollbar-horizontal-visible::-webkit-scrollbar-thumb:hover {
-    background-color: #4f46e5;
+    background-color: #9a3412;
   }
 
   /* Hide scrollbar for horizontal scroll containers */
@@ -309,5 +287,11 @@
     aspect-ratio: 16 / 10;
     width: 100%;
     overflow: hidden;
+  }
+
+  /* Display font utility — handcrafted warmth for hero/feature headings */
+  .font-display {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 }

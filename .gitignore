@@ -59,3 +59,7 @@ node_modules/
 /backups/
 *-output.txt
 *_output.txt
+
+# Local agent skills / configuration
+/.agents/
+/design-system/

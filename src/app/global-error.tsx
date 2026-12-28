@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useState } from 'react'
 
@@ -88,34 +88,34 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body style={{ margin: 0, padding: 0, fontFamily: 'system-ui, -apple-system, sans-serif', backgroundColor: '#f8fafc', color: '#0f172a' }}>
+      <body style={{ margin: 0, padding: 0, fontFamily: 'system-ui, -apple-system, sans-serif', backgroundColor: '#faf6ee', color: '#1f1b16' }}>
         <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div style={{ maxWidth: '28rem', width: '100%', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '0.75rem', padding: '2rem', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.08)', textAlign: 'center' }}>
-            <div style={{ width: '3rem', height: '3rem', backgroundColor: isStaleAsset ? '#eef2ff' : '#fef2f2', border: `1px solid ${isStaleAsset ? '#c7d2fe' : '#fecaca'}`, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto' }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={isStaleAsset ? '#4f46e5' : '#dc2626'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div style={{ maxWidth: '28rem', width: '100%', backgroundColor: '#ffffff', border: '1px solid #e9e4da', borderRadius: '0.75rem', padding: '2rem', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.08)', textAlign: 'center' }}>
+            <div style={{ width: '3rem', height: '3rem', backgroundColor: isStaleAsset ? '#ffe9dc' : '#fef2f2', border: `1px solid ${isStaleAsset ? '#ffd1bb' : '#fecaca'}`, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={isStaleAsset ? '#9a3412' : '#dc2626'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
             </div>
 
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem', letterSpacing: '-0.025em' }}>
+            <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1f1b16', marginBottom: '0.5rem', letterSpacing: '-0.025em' }}>
               {isRecovering
                 ? 'Updating app...'
                 : isStaleAsset
                   ? 'New update available'
                   : 'Something went wrong'}
             </h1>
-            <p style={{ fontSize: '0.875rem', color: '#475569', marginBottom: '1.25rem', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.875rem', color: '#5e574b', marginBottom: '1.25rem', lineHeight: 1.5 }}>
               {isRecovering
                 ? 'Clearing old cached files and loading the latest version.'
                 : isStaleAsset
                   ? 'A newer version of Inventory Lite is ready. Tap Reload App to refresh cached files.'
-                  : 'An unexpected error occurred while loading this view. Your data is safe — try reloading to refresh cached files.'}
+                  : 'An unexpected error occurred while loading this view. Your data is safe â€” try reloading to refresh cached files.'}
             </p>
 
             {correlationId && (
-              <div style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#64748b', backgroundColor: '#f1f5f9', padding: '0.5rem 0.75rem', borderRadius: '0.375rem', marginBottom: '1.25rem', display: 'inline-block' }}>
+              <div style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#7a7164', backgroundColor: '#f4f1ea', padding: '0.5rem 0.75rem', borderRadius: '0.375rem', marginBottom: '1.25rem', display: 'inline-block' }}>
                 Ref ID: {correlationId}
               </div>
             )}
@@ -125,7 +125,7 @@ export default function GlobalError({
                 type="button"
                 disabled={isRecovering}
                 onClick={handleReload}
-                style={{ backgroundColor: '#4f46e5', color: '#ffffff', border: 'none', borderRadius: '0.5rem', padding: '0.625rem 1.25rem', fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer', opacity: isRecovering ? 0.7 : 1 }}
+                style={{ backgroundColor: '#9a3412', color: '#ffffff', border: 'none', borderRadius: '0.5rem', padding: '0.625rem 1.25rem', fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer', opacity: isRecovering ? 0.7 : 1 }}
               >
                 {isRecovering ? 'Reloading...' : 'Reload App'}
               </button>
@@ -133,7 +133,7 @@ export default function GlobalError({
                 type="button"
                 disabled={isRecovering}
                 onClick={handleGoToDashboard}
-                style={{ backgroundColor: '#ffffff', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 1.25rem', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', opacity: isRecovering ? 0.7 : 1 }}
+                style={{ backgroundColor: '#ffffff', color: '#1f1b16', border: '1px solid #d7d0c2', borderRadius: '0.5rem', padding: '0.625rem 1.25rem', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', opacity: isRecovering ? 0.7 : 1 }}
               >
                 Go to Dashboard
               </button>
@@ -143,17 +143,17 @@ export default function GlobalError({
               <button
                 type="button"
                 onClick={() => reset()}
-                style={{ marginTop: '0.75rem', background: 'none', border: 'none', color: '#64748b', fontSize: '0.75rem', textDecoration: 'underline', cursor: 'pointer' }}
+                style={{ marginTop: '0.75rem', background: 'none', border: 'none', color: '#7a7164', fontSize: '0.75rem', textDecoration: 'underline', cursor: 'pointer' }}
               >
                 Try rendering again without reload
               </button>
             )}
 
-            <details style={{ marginTop: '1.25rem', textAlign: 'left', fontSize: '0.75rem', color: '#475569' }}>
-              <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#64748b', textAlign: 'center' }}>
+            <details style={{ marginTop: '1.25rem', textAlign: 'left', fontSize: '0.75rem', color: '#5e574b' }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#7a7164', textAlign: 'center' }}>
                 Technical details
               </summary>
-              <pre style={{ marginTop: '0.5rem', padding: '0.625rem', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '0.375rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.7rem', color: '#334155', margin: '0.5rem 0 0 0' }}>
+              <pre style={{ marginTop: '0.5rem', padding: '0.625rem', backgroundColor: '#faf6ee', border: '1px solid #e9e4da', borderRadius: '0.375rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.7rem', color: '#443f37', margin: '0.5rem 0 0 0' }}>
                 {errorDetails}
               </pre>
             </details>

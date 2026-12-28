@@ -1,4 +1,4 @@
-import * as React from "react"
+﻿import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -9,7 +9,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border border-slate-200/90 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
+      "rounded-lg border border-slate-200/90 bg-white text-slate-900 shadow-[0_1px_2px_rgba(31,27,22,0.03)]",
       className
     )}
     {...props}

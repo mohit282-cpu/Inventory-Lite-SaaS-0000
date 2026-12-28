@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { useAuth } from '@/hooks/use-auth'
 import { LogOut, Settings, ChevronDown, Menu } from 'lucide-react'
 import { InstallAppButton } from '@/components/pwa/install-prompt'
-import { ThemeToggle } from '@/components/ui/theme-toggle'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,9 +60,8 @@ export function TopNav({ onOpenMobileNav }: TopNavProps) {
         </div>
       </div>
 
-      {/* Right Theme Toggle, PWA Install Button & User Profile Dropdown */}
+      {/* Right PWA Install Button & User Profile Dropdown */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <ThemeToggle />
         <InstallAppButton />
 
         <DropdownMenu>
